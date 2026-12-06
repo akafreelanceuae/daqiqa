@@ -23,6 +23,7 @@ button{cursor:pointer;border:0;min-height:44px;border-radius:12px;padding:0 16px
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
 .en{direction:ltr;unicode-bidi:isolate}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -432,6 +433,7 @@ async function transcribe(blob){
 /* Live news: once a day on your own host (Gemini + Google Search), cached by the server */
 async function loadNews(){
   if(!HOSTED||(S.news&&S.news.d===today()))return;
+  if(S.newsTry&&Date.now()-S.newsTry<3*3600e3)return;S.newsTry=Date.now();persist();
   try{const r=await fetch('/api/news?d='+today());if(!r.ok)return;const j=await r.json();
     const items=(j.items||[]).filter(x=>x&&x.t).slice(0,8).map(x=>({t:String(x.t).slice(0,160),h:String(x.h||'').slice(0,220),u:x.u,s:x.s,live:1}));
     if(items.length){S.news={d:today(),items};render()}}catch(e){}

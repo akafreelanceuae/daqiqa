@@ -7,16 +7,25 @@ const providers = [
   {
     name: 'gemini', key: () => process.env.GEMINI_API_KEY,
     async call(key, prompt) {
-      const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', signal: AbortSignal.timeout(T),
-        headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] },
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.8, responseMimeType: 'application/json' } })
-      });
-      if (!r.ok) throw new Error(`gemini ${r.status}`);
-      return (await r.json()).candidates?.[0]?.content?.parts?.map(p => p.text).join('');
+      // Two models = two separate free quotas; each gets one retry if Google is overloaded.
+      const models = [...new Set([process.env.GEMINI_MODEL || 'gemini-flash-latest', 'gemini-flash-lite-latest'])];
+      let last;
+      for (const model of models) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST', signal: AbortSignal.timeout(T),
+            headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] },
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.8, responseMimeType: 'application/json' } })
+          });
+          if (r.ok) return (await r.json()).candidates?.[0]?.content?.parts?.map(p => p.text).join('');
+          last = `gemini ${r.status}`;
+          if (r.status !== 503 && r.status !== 429 && r.status !== 500) break;   // other errors: try next model
+          if (attempt === 0) await new Promise(res => setTimeout(res, 1200 + Math.random() * 800));
+        }
+      }
+      throw new Error(last);
     }
   },
   {

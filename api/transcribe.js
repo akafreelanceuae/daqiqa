@@ -1,6 +1,6 @@
 // POST /api/transcribe  (16 kHz WAV body)  ->  {text}
 // Gemini first (one key does everything); Groq Whisper as optional backup.
-const PROMPT = 'Transcribe this English speech verbatim. Keep filler words such as um, uh, like, you know. Output only the transcript text, nothing else.';
+const PROMPT = 'Transcribe this English speech verbatim. Keep filler words such as um, uh, like, you know. Output only the transcript text, nothing else. If there is no clear human speech, output exactly: NO_SPEECH';
 
 async function gemini(key, buf) {
   const model = process.env.GEMINI_STT_MODEL || process.env.GEMINI_MODEL || 'gemini-flash-latest';
@@ -13,7 +13,8 @@ async function gemini(key, buf) {
   });
   if (!r.ok) throw new Error(`gemini ${r.status}`);
   const j = await r.json();
-  return (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+  const t = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+  return /^NO_SPEECH\.?$/i.test(t) ? '' : t;
 }
 
 async function groq(key, buf) {
