@@ -1,38 +1,70 @@
-// GET /api/news?d=YYYY-MM-DD  ->  {items:[{t,h,s,u}]}
-// Real stories found by Gemini with Google Search. The CDN caches each date for 12h,
-// so the whole app spends about one search call per day.
-export async function GET(req) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return Response.json({ error: 'GEMINI_API_KEY not set' }, { status: 501 });
-  const d = (new URL(req.url).searchParams.get('d') || '').replace(/[^0-9-]/g, '').slice(0, 10);
-  const models = [...new Set([process.env.GEMINI_NEWS_MODEL || 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash'])];
-  const fail = (msg, status) => Response.json({ error: msg }, { status, headers: { 'cache-control': 'public, s-maxage=3600' } });
-  const prompt = `Today is ${d}. Use Google Search to find 6 real news stories from the last 48 hours that young people in Uzbekistan would want to discuss in a one-minute English video. Mix: Uzbekistan or Central Asia, technology and AI, business and money, education or careers, and one positive story. Skip graphic violence, crime details and partisan politics. For each story give "t": a speaking topic phrased as a question or angle (max 14 words), "h": one factual sentence on what happened (max 30 words), "s": the publisher's name. Reply with ONLY a JSON array.`;
-  try {
-    let j, errs = [];
-    for (const model of models) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', signal: AbortSignal.timeout(40000),
-        headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: [{ google_search: {} }] })
-      });
-      if (r.ok) { j = await r.json(); break; }
-      errs.push(`${model} ${r.status}`);
-    }
-    if (!j) return fail(errs.join('; '), errs.every(e => / 429$/.test(e)) ? 429 : 502);
-    const cand = j.candidates?.[0] || {};
-    const text = (cand.content?.parts || []).map(p => p.text || '').join('').replace(/```(?:json)?/g, '');
-    const m = text.match(/\[[\s\S]*\]/);
-    const raw = JSON.parse(m ? m[0] : '[]');
-    const chunks = (cand.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
-    if (!chunks.length) return fail('no search results', 502); // never serve unsearched "news"
-    const items = raw.filter(x => x && x.t).slice(0, 8).map(x => {
-      const s = String(x.s || '').toLowerCase();
-      const hit = s && chunks.find(c => { const tt = String(c.title || '').toLowerCase(); return tt && (tt.includes(s) || s.includes(tt.replace(/^www\./, '').split('.')[0])); });
-      return { t: x.t, h: x.h || '', s: x.s || '', u: hit && /^https:\/\//.test(hit.uri) ? hit.uri : undefined };
+// GET /api/news?d=YYYY-MM-DD  ->  {items:[{t,h,s,u}], feeds}
+// Real headlines from free RSS feeds (no Google Search quota needed).
+// Gemini only rewrites real headlines into speaking angles; it never adds stories.
+// The CDN caches each date for 6h, so the whole app makes about 4 Gemini calls a day.
+const FEEDS = [
+  ['Kun.uz', 'https://kun.uz/en/news/rss'],
+  ['Gazeta.uz', 'https://www.gazeta.uz/en/rss/'],
+  ['Daryo', 'https://daryo.uz/en/feed/'],
+  ['BBC Technology', 'https://feeds.bbci.co.uk/news/technology/rss.xml'],
+  ['BBC Business', 'https://feeds.bbci.co.uk/news/business/rss.xml'],
+  ['BBC Asia', 'https://feeds.bbci.co.uk/news/world/asia/rss.xml'],
+  ['TechCrunch', 'https://techcrunch.com/feed/'],
+];
+const SKIP = /\b(kill|killed|dead|death|murder|rape|shooting|stabb|terror|bomb|war|massacre|suicide|abuse|porn|crash victims)\b/i;
+
+const decode = s => String(s || '')
+  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]+>/g, ' ')
+  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+  .replace(/&#39;|&apos;|&#8217;|&rsquo;/g, "'").replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/g, '"')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
+const tag = (x, n) => { const m = x.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`, 'i')); return m ? m[1] : ''; };
+
+async function readFeed([source, url]) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { 'user-agent': 'DaqiqaBot/1.0 (+news topics)' } });
+  if (!r.ok) throw new Error(`${source} ${r.status}`);
+  const xml = await r.text();
+  const cutoff = Date.now() - 72 * 3600e3;
+  return xml.split(/<item[\s>]/i).slice(1).map(x => {
+    const link = decode(tag(x, 'link')) || (x.match(/<link[^>]+href="([^"]+)"/i) || [])[1] || '';
+    const date = Date.parse(decode(tag(x, 'pubDate')) || decode(tag(x, 'dc:date')));
+    return { source, title: decode(tag(x, 'title')), desc: decode(tag(x, 'description')).slice(0, 240), link, date };
+  }).filter(i => i.title && /^https:\/\//.test(i.link) && !SKIP.test(i.title + ' ' + i.desc) && (!i.date || i.date > cutoff)).slice(0, 5);
+}
+
+async function rewrite(key, list) {
+  const lines = list.map((x, i) => `${i}. [${x.source}] ${x.title} — ${x.desc}`).join('\n');
+  const prompt = `These are real news headlines from today (id. [source] headline — summary):\n${lines}\n\nPick the 6 that young people in Uzbekistan would most want to discuss in a one-minute English video (prefer Uzbekistan/Central Asia, technology, money, education; skip partisan politics and tragedy). For each give "i" (the id), "t": a speaking angle phrased as a question or opinion prompt (max 14 words), "h": one sentence saying what happened, using ONLY facts in that headline and summary (max 28 words). Reply ONLY with a JSON array.`;
+  for (const model of [process.env.GEMINI_MODEL || 'gemini-flash-latest', 'gemini-flash-lite-latest']) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST', signal: AbortSignal.timeout(25000),
+      headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, responseMimeType: 'application/json' } })
     });
-    return Response.json({ items }, { headers: { 'cache-control': 'public, s-maxage=43200, stale-while-revalidate=3600' } });
-  } catch (e) {
-    return fail(String(e.message || e), 502);
+    if (!r.ok) continue;
+    const text = ((await r.json()).candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+    const m = text.match(/\[[\s\S]*\]/);
+    const arr = JSON.parse(m ? m[0] : '[]');
+    const out = arr.filter(a => list[a?.i]).map(a => ({ t: String(a.t || list[a.i].title).slice(0, 160), h: String(a.h || '').slice(0, 220), s: list[a.i].source, u: list[a.i].link }));
+    if (out.length) return out;
   }
+  return null;
+}
+
+export async function GET() {
+  const settled = await Promise.allSettled(FEEDS.map(readFeed));
+  const ok = [], failed = [];
+  settled.forEach((s, i) => s.status === 'fulfilled' && s.value.length ? ok.push(s.value) : failed.push(FEEDS[i][0]));
+  // Interleave sources so one outlet doesn't dominate
+  const list = [];
+  for (let k = 0; k < 5; k++) ok.forEach(f => f[k] && list.push(f[k]));
+  const head = { 'cache-control': 'public, s-maxage=21600, stale-while-revalidate=3600' };
+  if (!list.length) return Response.json({ error: 'no feeds reachable', failed }, { status: 502, headers: { 'cache-control': 'public, s-maxage=1800' } });
+
+  let items = null;
+  if (process.env.GEMINI_API_KEY) { try { items = await rewrite(process.env.GEMINI_API_KEY, list.slice(0, 24)); } catch { items = null; } }
+  // If AI is unavailable, serve the real headlines as they are
+  if (!items) items = list.slice(0, 8).map(x => ({ t: x.title.slice(0, 160), h: x.desc.slice(0, 200), s: x.source, u: x.link }));
+  return Response.json({ items, feeds: ok.map(f => f[0].source), failed }, { headers: head });
 }

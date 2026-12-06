@@ -2,7 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="One minute on camera, every day. Daily speaking topics, IELTS practice and AI feedback in English, Russian, Uzbek and Arabic.">
+<meta name="theme-color" content="#0f0f11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daqiqa">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="icon" type="image/png" href="/icons/favicon-32.png">
+<meta property="og:title" content="Daqiqa — one minute on camera, every day">
+<meta property="og:description" content="Daily topics, IELTS speaking practice and AI feedback. English, Русский, O'zbek, العربية.">
+<meta property="og:image" content="/icons/icon-512.png">
 <title>Daqiqa — one minute a day</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -15,7 +27,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0f0f11);--ink:light-dark(#141414,#f1f0ee);--mut:light-dark(#5f5d58,#a8a6a1);--line:light-dark(#e2dfd8,#2a2a2e);--card:light-dark(#ffffff,#18181b);--red:#e8352b;--red2:light-dark(#fde8e6,#3a1714);--ai:light-dark(#2747e0,#7d93ff);--ok:light-dark(#1f8a4c,#4fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
 :lang(ar) body,body:lang(ar){font-family:"IBM Plex Sans Arabic",Manrope,sans-serif}
 h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -39,6 +51,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .langs button{min-height:38px;padding:0 11px;background:none;font-size:14px;border-radius:10px}
 .langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
+<div class="inst" id="inst" hidden><span data-i="install">Install on iPhone: tap Share, then “Add to Home Screen”.</span><button id="instX" aria-label="Close">✕</button></div>
+<style>.inst{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--red);color:#fff;font-size:14px;font-weight:700;padding:8px max(4vw,14px)}.inst button{background:rgba(255,255,255,.2);color:#fff;min-height:34px;padding:0 10px}</style>
 <header class="wrap top">
   <div class="brand"><span class="dot" aria-hidden="true"></span><div><h1>Daqiqa</h1><small data-i="tagline">One minute on camera. Every day.</small></div></div>
   <div class="langs" role="group" aria-label="Language">
@@ -124,7 +138,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
 .panel h3{font-size:17px;margin-bottom:10px}
 .frame{display:grid;gap:10px;counter-reset:f}
-.frame div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.frame>div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.frame textarea{width:100%;margin-top:6px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical;line-height:1.4}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ph h3{margin:0}.ph p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+#planClock{font-family:Unbounded,sans-serif;font-size:22px;color:var(--red)}
+#frameP.on{border-color:var(--red);box-shadow:0 0 0 3px var(--red2)}
+.rem{background:none;color:var(--ai);padding:0;min-height:36px;font-size:14px;margin-top:10px}
+.qs{margin:6px 0 0;padding-inline-start:20px;color:var(--ink);font-size:15px}
 .frame div::before{counter-increment:f;content:counter(f);width:34px;height:34px;border-radius:50%;background:var(--red2);color:var(--red);display:grid;place-items:center;font-weight:800}
 .frame b{display:block}.frame span{color:var(--mut);font-size:14px}
 .aiout{border-color:color-mix(in srgb,var(--ai) 45%,var(--line))}
@@ -135,7 +156,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
 @keyframes sp{to{transform:rotate(1turn)}}
 </style>
-  <section class="panel" id="frameP"><h3 id="frameH"></h3><div class="frame" id="frame"></div></section>
+  <section class="panel" id="frameP">
+    <div class="ph"><div><h3 id="frameH"></h3><p data-i="planSub">Notes, not a script. Real moments make it yours.</p></div><span id="planClock" hidden></span></div>
+    <div class="frame" id="frame"></div>
+    <button class="rem" id="remBtn" data-i="remember">Help me remember a story</button>
+    <ol class="qs" id="remOut" hidden></ol>
+  </section>
   <section class="panel aiout" id="aiP" hidden></section>
 
 <style>
@@ -282,10 +308,10 @@ const FALLBACK={trends:"Everyone is talking about this. Here's my honest take.",
 
 /* ---------- interface text ---------- */
 const T={
-en:{live:"Live news",src:"Source",tagline:"One minute on camera. Every day.",challenge:"30-day challenge",day:"Day",streak:"day streak",today:"Today",viral:"Viral",trends:"Trends",concepts:"Big ideas",ielts:"IELTS",ufff:"Ufff",mine:"My topics",todayPick:"Today's pick",refresh:"New topics every midnight",shuffle:"Shuffle",start:"Start 1-minute take",aiScript:"AI script",save:"Save",saved:"Saved",done:"Done today ✓",hook:"Hook",point:"Main point",example:"Story or example",takeaway:"Takeaway + call to action",hHook:"First 3 seconds: surprise them",hPoint:"One clear opinion",hExample:"Something from Uzbekistan or your own life",hTake:"What should viewers do or think now?",answer:"Answer",reason:"Reason",other:"The other side",hAns:"Give a direct answer first",hRea:"Say why, in one sentence",hEx:"A real example",hOth:"Show you see another view",frame:"Your 60-second structure",frameP2:"You should say",lineup:"Today's lineup",prep:"PREPARE",speak:"SPEAK",stop:"Finish",skip:"Skip prep",words:"words",wpm:"words/min",fillers:"filler words",tHint:"Your speech appears here if dictation works — or type what you said.",feedback:"Get AI feedback",fresh:"Fresh AI topics",aiWait:"Thinking…",aiOff:"AI features work inside Claude. On your own deployment, connect an API key.",verify:"AI-generated content — check facts before posting.",part:"Part",camOff:"The camera can't open here. Film on your phone — this timer keeps pace.",history:"History",noHist:"Your finished takes will appear here.",savedT:"Saved topics",noSaved:"Tap Save on a topic to keep it here.",add:"Add",addPh:"Write your own topic…",noMine:"Add your own topics below — they join the shuffle.",settings:"Settings",prepS:"Prep time",speakS:"Speaking time",backup:"Backup your progress (copy) or paste one to restore",copy:"Copy",copied:"Copied",importL:"Paste a backup to restore",restore:"Restore",vocab:"Words to use",close:"Closing line",points:"Points",score:"Score",strengths:"What worked",fixes:"Fix next time",better:"Stronger hook",band:"Estimated IELTS band",seen:"seen",sec:"s",again:"Record again",resTitle:"Take review",completeMsg:"Day complete — see you tomorrow.",newAdded:"new topics added",open:"Open",del:"Remove",aiFail:"AI is busy right now. Try again in a minute.",min:"min"},
-ru:{live:"Новости сегодня",src:"Источник",tagline:"Минута на камеру. Каждый день.",challenge:"30-дневный челлендж",day:"День",streak:"дней подряд",today:"Сегодня",viral:"Вирусное",trends:"Тренды",concepts:"Большие идеи",ielts:"IELTS",ufff:"Уффф",mine:"Мои темы",todayPick:"Тема дня",refresh:"Новые темы каждую полночь",shuffle:"Другая тема",start:"Начать запись на 1 минуту",aiScript:"AI-сценарий",save:"Сохранить",saved:"Сохранено",done:"Сегодня сделано ✓",hook:"Хук",point:"Главная мысль",example:"История или пример",takeaway:"Вывод + призыв",hHook:"Первые 3 секунды: удивите",hPoint:"Одно чёткое мнение",hExample:"Пример из Узбекистана или вашей жизни",hTake:"Что зрителю сделать или подумать теперь?",answer:"Ответ",reason:"Причина",other:"Другая сторона",hAns:"Сначала прямой ответ",hRea:"Почему — одним предложением",hEx:"Реальный пример",hOth:"Покажите, что видите другое мнение",frame:"Структура на 60 секунд",frameP2:"Что нужно сказать",lineup:"Темы на сегодня",prep:"ПОДГОТОВКА",speak:"ГОВОРИТЕ",stop:"Завершить",skip:"Пропустить подготовку",words:"слов",wpm:"слов/мин",fillers:"слов-паразитов",tHint:"Если диктовка работает, речь появится здесь — иначе впишите, что сказали.",feedback:"AI-разбор",fresh:"Свежие AI-темы",aiWait:"Думаю…",aiOff:"AI-функции работают внутри Claude. На своём сервере подключите API-ключ.",verify:"Контент от AI — проверяйте факты перед публикацией.",part:"Часть",camOff:"Здесь камера недоступна. Снимайте на телефон — таймер задаёт темп.",history:"История",noHist:"Здесь появятся ваши записи.",savedT:"Сохранённые темы",noSaved:"Нажмите «Сохранить», чтобы оставить тему здесь.",add:"Добавить",addPh:"Своя тема…",noMine:"Добавьте свои темы ниже — они попадут в перемешивание.",settings:"Настройки",prepS:"Время подготовки",speakS:"Время речи",backup:"Скопируйте прогресс или вставьте копию для восстановления",copy:"Копировать",copied:"Скопировано",importL:"Вставьте копию для восстановления",restore:"Восстановить",vocab:"Слова для речи",close:"Финальная фраза",points:"Пункты",score:"Оценка",strengths:"Что получилось",fixes:"Исправить в следующий раз",better:"Сильнее хук",band:"Примерный балл IELTS",seen:"просмотрено",sec:"с",again:"Записать снова",resTitle:"Разбор дубля",completeMsg:"День засчитан — до завтра.",newAdded:"новых тем добавлено",open:"Открыть",del:"Удалить",aiFail:"AI сейчас занят. Попробуйте через минуту.",min:"мин"},
-uz:{live:"Bugungi yangilik",src:"Manba",tagline:"Har kuni kamera oldida bir daqiqa.",challenge:"30 kunlik marafon",day:"Kun",streak:"kunlik seriya",today:"Bugun",viral:"Viral",trends:"Trendlar",concepts:"Katta g'oyalar",ielts:"IELTS",ufff:"Ufff",mine:"Mening mavzularim",todayPick:"Bugungi mavzu",refresh:"Har yarim tunda yangi mavzular",shuffle:"Boshqa mavzu",start:"1 daqiqalik yozuvni boshlash",aiScript:"AI ssenariy",save:"Saqlash",saved:"Saqlandi",done:"Bugun bajarildi ✓",hook:"Hook (ilmoq)",point:"Asosiy fikr",example:"Hikoya yoki misol",takeaway:"Xulosa + chaqiriq",hHook:"Birinchi 3 soniya: hayratlantiring",hPoint:"Bitta aniq fikr",hExample:"O'zbekistondan yoki o'z hayotingizdan misol",hTake:"Endi tomoshabin nima qilishi yoki o'ylashi kerak?",answer:"Javob",reason:"Sabab",other:"Boshqa tomoni",hAns:"Avval to'g'ridan-to'g'ri javob bering",hRea:"Nega — bitta gapda",hEx:"Haqiqiy misol",hOth:"Boshqa fikrni ham ko'rishingizni ko'rsating",frame:"60 soniyalik tuzilma",frameP2:"Nimalarni aytish kerak",lineup:"Bugungi ro'yxat",prep:"TAYYORLANING",speak:"GAPIRING",stop:"Tugatish",skip:"Tayyorgarlikni o'tkazish",words:"so'z",wpm:"so'z/daq",fillers:"ortiqcha so'zlar",tHint:"Diktovka ishlasa, nutqingiz shu yerda chiqadi — aks holda aytganingizni yozing.",feedback:"AI tahlili",fresh:"Yangi AI mavzular",aiWait:"O'ylayapti…",aiOff:"AI funksiyalari Claude ichida ishlaydi. O'z serveringizda API kalitini ulang.",verify:"AI yaratgan kontent — joylashdan oldin faktlarni tekshiring.",part:"Qism",camOff:"Bu yerda kamera ochilmaydi. Telefoningizda suratga oling — taymer vaqtni ushlab turadi.",history:"Tarix",noHist:"Tugatilgan yozuvlaringiz shu yerda chiqadi.",savedT:"Saqlangan mavzular",noSaved:"Mavzuni shu yerda saqlash uchun «Saqlash»ni bosing.",add:"Qo'shish",addPh:"O'z mavzuingizni yozing…",noMine:"O'z mavzularingizni pastda qo'shing — ular aralashtirishga qo'shiladi.",settings:"Sozlamalar",prepS:"Tayyorgarlik vaqti",speakS:"Gapirish vaqti",backup:"Natijalaringizni nusxalang yoki tiklash uchun nusxani joylang",copy:"Nusxalash",copied:"Nusxalandi",importL:"Tiklash uchun nusxani joylang",restore:"Tiklash",vocab:"Ishlatiladigan so'zlar",close:"Yakuniy gap",points:"Fikrlar",score:"Ball",strengths:"Nima yaxshi chiqdi",fixes:"Keyingi safar tuzating",better:"Kuchliroq hook",band:"Taxminiy IELTS bali",seen:"ko'rildi",sec:"s",again:"Qayta yozish",resTitle:"Yozuv tahlili",completeMsg:"Kun yakunlandi — ertaga ko'rishguncha.",newAdded:"ta yangi mavzu qo'shildi",open:"Ochish",del:"O'chirish",aiFail:"AI hozir band. Bir daqiqadan so'ng urinib ko'ring.",min:"daq"},
-ar:{live:"أخبار اليوم",src:"المصدر",tagline:"دقيقة أمام الكاميرا. كل يوم.",challenge:"تحدي 30 يومًا",day:"اليوم",streak:"أيام متتالية",today:"اليوم",viral:"رائج",trends:"اتجاهات",concepts:"أفكار كبرى",ielts:"IELTS",ufff:"أوووف",mine:"مواضيعي",todayPick:"موضوع اليوم",refresh:"مواضيع جديدة كل منتصف ليل",shuffle:"موضوع آخر",start:"ابدأ تسجيل دقيقة",aiScript:"نص بالذكاء الاصطناعي",save:"حفظ",saved:"محفوظ",done:"أُنجز اليوم ✓",hook:"الافتتاحية",point:"الفكرة الرئيسية",example:"قصة أو مثال",takeaway:"الخلاصة + دعوة للتفاعل",hHook:"أول 3 ثوانٍ: فاجئهم",hPoint:"رأي واحد واضح",hExample:"مثال من أوزبكستان أو من حياتك",hTake:"ماذا يفعل المشاهد أو يفكر الآن؟",answer:"الإجابة",reason:"السبب",other:"الرأي الآخر",hAns:"ابدأ بإجابة مباشرة",hRea:"السبب في جملة واحدة",hEx:"مثال حقيقي",hOth:"أظهر أنك ترى رأيًا آخر",frame:"هيكل الستين ثانية",frameP2:"يجب أن تذكر",lineup:"قائمة اليوم",prep:"استعد",speak:"تحدّث",stop:"إنهاء",skip:"تخطَّ التحضير",words:"كلمة",wpm:"كلمة/دقيقة",fillers:"كلمات حشو",tHint:"يظهر كلامك هنا إذا عمل الإملاء الصوتي — أو اكتب ما قلته.",feedback:"تقييم بالذكاء الاصطناعي",fresh:"مواضيع جديدة بالذكاء الاصطناعي",aiWait:"يفكر…",aiOff:"ميزات الذكاء الاصطناعي تعمل داخل Claude. على خادمك الخاص، اربط مفتاح API.",verify:"محتوى من الذكاء الاصطناعي — تحقق من المعلومات قبل النشر.",part:"الجزء",camOff:"لا يمكن فتح الكاميرا هنا. صوّر بهاتفك — المؤقت يضبط الإيقاع.",history:"السجل",noHist:"ستظهر تسجيلاتك المكتملة هنا.",savedT:"المواضيع المحفوظة",noSaved:"اضغط حفظ للاحتفاظ بالموضوع هنا.",add:"إضافة",addPh:"اكتب موضوعك…",noMine:"أضف مواضيعك أدناه — ستدخل في الاختيار العشوائي.",settings:"الإعدادات",prepS:"وقت التحضير",speakS:"وقت الحديث",backup:"انسخ تقدّمك أو الصق نسخة لاستعادتها",copy:"نسخ",copied:"تم النسخ",importL:"الصق نسخة احتياطية للاستعادة",restore:"استعادة",vocab:"كلمات للاستخدام",close:"جملة الختام",points:"النقاط",score:"الدرجة",strengths:"ما نجح",fixes:"حسّنه في المرة القادمة",better:"افتتاحية أقوى",band:"درجة IELTS التقديرية",seen:"شوهد",sec:"ث",again:"سجّل مجددًا",resTitle:"مراجعة التسجيل",completeMsg:"اكتمل اليوم — نراك غدًا.",newAdded:"مواضيع جديدة أُضيفت",open:"فتح",del:"حذف",aiFail:"الذكاء الاصطناعي مشغول الآن. حاول بعد دقيقة.",min:"د"}};
+en:{plan:"Plan your take",planSub:"Notes, not a script. Real moments make it yours.",nHook:"Your first line…",nPoint:"Your opinion in one sentence…",nStory:"A real moment: when, where, who? Funny or painful counts…",nTake:"The lesson + a question for viewers…",ready:"I'm ready — speak",left:"to plan",remember:"Help me remember a story",install:"Install on iPhone: tap Share, then “Add to Home Screen”.",getReady:"GET READY",live:"Live news",src:"Source",tagline:"One minute on camera. Every day.",challenge:"30-day challenge",day:"Day",streak:"day streak",today:"Today",viral:"Viral",trends:"Trends",concepts:"Big ideas",ielts:"IELTS",ufff:"Ufff",mine:"My topics",todayPick:"Today's pick",refresh:"New topics every midnight",shuffle:"Shuffle",start:"Start 1-minute take",aiScript:"AI script",save:"Save",saved:"Saved",done:"Done today ✓",hook:"Hook",point:"Main point",example:"Story or example",takeaway:"Takeaway + call to action",hHook:"First 3 seconds: surprise them",hPoint:"One clear opinion",hExample:"Something from Uzbekistan or your own life",hTake:"What should viewers do or think now?",answer:"Answer",reason:"Reason",other:"The other side",hAns:"Give a direct answer first",hRea:"Say why, in one sentence",hEx:"A real example",hOth:"Show you see another view",frame:"Your 60-second structure",frameP2:"You should say",lineup:"Today's lineup",prep:"PREPARE",speak:"SPEAK",stop:"Finish",skip:"Skip prep",words:"words",wpm:"words/min",fillers:"filler words",tHint:"Your speech appears here if dictation works — or type what you said.",feedback:"Get AI feedback",fresh:"Fresh AI topics",aiWait:"Thinking…",aiOff:"AI features work inside Claude. On your own deployment, connect an API key.",verify:"AI-generated content — check facts before posting.",part:"Part",camOff:"The camera can't open here. Film on your phone — this timer keeps pace.",history:"History",noHist:"Your finished takes will appear here.",savedT:"Saved topics",noSaved:"Tap Save on a topic to keep it here.",add:"Add",addPh:"Write your own topic…",noMine:"Add your own topics below — they join the shuffle.",settings:"Settings",prepS:"Planning time",speakS:"Speaking time",backup:"Backup your progress (copy) or paste one to restore",copy:"Copy",copied:"Copied",importL:"Paste a backup to restore",restore:"Restore",vocab:"Words to use",close:"Closing line",points:"Points",score:"Score",strengths:"What worked",fixes:"Fix next time",better:"Stronger hook",band:"Estimated IELTS band",seen:"seen",sec:"s",again:"Record again",resTitle:"Take review",completeMsg:"Day complete — see you tomorrow.",newAdded:"new topics added",open:"Open",del:"Remove",aiFail:"AI is busy right now. Try again in a minute.",min:"min"},
+ru:{plan:"Спланируйте дубль",planSub:"Заметки, а не сценарий. Реальные моменты делают его вашим.",nHook:"Ваша первая фраза…",nPoint:"Ваше мнение одним предложением…",nStory:"Реальный момент: когда, где, кто? Смешное или болезненное — подойдёт…",nTake:"Урок + вопрос зрителям…",ready:"Готов — говорить",left:"на заметки",remember:"Помоги вспомнить историю",install:"Установить на iPhone: «Поделиться» → «На экран „Домой“».",getReady:"ПРИГОТОВЬТЕСЬ",live:"Новости сегодня",src:"Источник",tagline:"Минута на камеру. Каждый день.",challenge:"30-дневный челлендж",day:"День",streak:"дней подряд",today:"Сегодня",viral:"Вирусное",trends:"Тренды",concepts:"Большие идеи",ielts:"IELTS",ufff:"Уффф",mine:"Мои темы",todayPick:"Тема дня",refresh:"Новые темы каждую полночь",shuffle:"Другая тема",start:"Начать запись на 1 минуту",aiScript:"AI-сценарий",save:"Сохранить",saved:"Сохранено",done:"Сегодня сделано ✓",hook:"Хук",point:"Главная мысль",example:"История или пример",takeaway:"Вывод + призыв",hHook:"Первые 3 секунды: удивите",hPoint:"Одно чёткое мнение",hExample:"Пример из Узбекистана или вашей жизни",hTake:"Что зрителю сделать или подумать теперь?",answer:"Ответ",reason:"Причина",other:"Другая сторона",hAns:"Сначала прямой ответ",hRea:"Почему — одним предложением",hEx:"Реальный пример",hOth:"Покажите, что видите другое мнение",frame:"Структура на 60 секунд",frameP2:"Что нужно сказать",lineup:"Темы на сегодня",prep:"ПОДГОТОВКА",speak:"ГОВОРИТЕ",stop:"Завершить",skip:"Пропустить подготовку",words:"слов",wpm:"слов/мин",fillers:"слов-паразитов",tHint:"Если диктовка работает, речь появится здесь — иначе впишите, что сказали.",feedback:"AI-разбор",fresh:"Свежие AI-темы",aiWait:"Думаю…",aiOff:"AI-функции работают внутри Claude. На своём сервере подключите API-ключ.",verify:"Контент от AI — проверяйте факты перед публикацией.",part:"Часть",camOff:"Здесь камера недоступна. Снимайте на телефон — таймер задаёт темп.",history:"История",noHist:"Здесь появятся ваши записи.",savedT:"Сохранённые темы",noSaved:"Нажмите «Сохранить», чтобы оставить тему здесь.",add:"Добавить",addPh:"Своя тема…",noMine:"Добавьте свои темы ниже — они попадут в перемешивание.",settings:"Настройки",prepS:"Время на заметки",speakS:"Время речи",backup:"Скопируйте прогресс или вставьте копию для восстановления",copy:"Копировать",copied:"Скопировано",importL:"Вставьте копию для восстановления",restore:"Восстановить",vocab:"Слова для речи",close:"Финальная фраза",points:"Пункты",score:"Оценка",strengths:"Что получилось",fixes:"Исправить в следующий раз",better:"Сильнее хук",band:"Примерный балл IELTS",seen:"просмотрено",sec:"с",again:"Записать снова",resTitle:"Разбор дубля",completeMsg:"День засчитан — до завтра.",newAdded:"новых тем добавлено",open:"Открыть",del:"Удалить",aiFail:"AI сейчас занят. Попробуйте через минуту.",min:"мин"},
+uz:{plan:"Yozuvni rejalashtiring",planSub:"Ssenariy emas, qaydlar. Hayotiy lahzalar uni sizniki qiladi.",nHook:"Birinchi gapingiz…",nPoint:"Fikringiz bitta gapda…",nStory:"Haqiqiy lahza: qachon, qayerda, kim bilan? Kulgili yoki og'ir — farqi yo'q…",nTake:"Saboq + tomoshabinlarga savol…",ready:"Tayyorman — gapirish",left:"qoldi",remember:"Hikoya eslashga yordam ber",install:"iPhone'ga o'rnatish: «Ulashish» → «Bosh ekranga qo'shish».",getReady:"TAYYORLANING",live:"Bugungi yangilik",src:"Manba",tagline:"Har kuni kamera oldida bir daqiqa.",challenge:"30 kunlik marafon",day:"Kun",streak:"kunlik seriya",today:"Bugun",viral:"Viral",trends:"Trendlar",concepts:"Katta g'oyalar",ielts:"IELTS",ufff:"Ufff",mine:"Mening mavzularim",todayPick:"Bugungi mavzu",refresh:"Har yarim tunda yangi mavzular",shuffle:"Boshqa mavzu",start:"1 daqiqalik yozuvni boshlash",aiScript:"AI ssenariy",save:"Saqlash",saved:"Saqlandi",done:"Bugun bajarildi ✓",hook:"Hook (ilmoq)",point:"Asosiy fikr",example:"Hikoya yoki misol",takeaway:"Xulosa + chaqiriq",hHook:"Birinchi 3 soniya: hayratlantiring",hPoint:"Bitta aniq fikr",hExample:"O'zbekistondan yoki o'z hayotingizdan misol",hTake:"Endi tomoshabin nima qilishi yoki o'ylashi kerak?",answer:"Javob",reason:"Sabab",other:"Boshqa tomoni",hAns:"Avval to'g'ridan-to'g'ri javob bering",hRea:"Nega — bitta gapda",hEx:"Haqiqiy misol",hOth:"Boshqa fikrni ham ko'rishingizni ko'rsating",frame:"60 soniyalik tuzilma",frameP2:"Nimalarni aytish kerak",lineup:"Bugungi ro'yxat",prep:"TAYYORLANING",speak:"GAPIRING",stop:"Tugatish",skip:"Tayyorgarlikni o'tkazish",words:"so'z",wpm:"so'z/daq",fillers:"ortiqcha so'zlar",tHint:"Diktovka ishlasa, nutqingiz shu yerda chiqadi — aks holda aytganingizni yozing.",feedback:"AI tahlili",fresh:"Yangi AI mavzular",aiWait:"O'ylayapti…",aiOff:"AI funksiyalari Claude ichida ishlaydi. O'z serveringizda API kalitini ulang.",verify:"AI yaratgan kontent — joylashdan oldin faktlarni tekshiring.",part:"Qism",camOff:"Bu yerda kamera ochilmaydi. Telefoningizda suratga oling — taymer vaqtni ushlab turadi.",history:"Tarix",noHist:"Tugatilgan yozuvlaringiz shu yerda chiqadi.",savedT:"Saqlangan mavzular",noSaved:"Mavzuni shu yerda saqlash uchun «Saqlash»ni bosing.",add:"Qo'shish",addPh:"O'z mavzuingizni yozing…",noMine:"O'z mavzularingizni pastda qo'shing — ular aralashtirishga qo'shiladi.",settings:"Sozlamalar",prepS:"Rejalashtirish vaqti",speakS:"Gapirish vaqti",backup:"Natijalaringizni nusxalang yoki tiklash uchun nusxani joylang",copy:"Nusxalash",copied:"Nusxalandi",importL:"Tiklash uchun nusxani joylang",restore:"Tiklash",vocab:"Ishlatiladigan so'zlar",close:"Yakuniy gap",points:"Fikrlar",score:"Ball",strengths:"Nima yaxshi chiqdi",fixes:"Keyingi safar tuzating",better:"Kuchliroq hook",band:"Taxminiy IELTS bali",seen:"ko'rildi",sec:"s",again:"Qayta yozish",resTitle:"Yozuv tahlili",completeMsg:"Kun yakunlandi — ertaga ko'rishguncha.",newAdded:"ta yangi mavzu qo'shildi",open:"Ochish",del:"O'chirish",aiFail:"AI hozir band. Bir daqiqadan so'ng urinib ko'ring.",min:"daq"},
+ar:{plan:"خطط لتسجيلك",planSub:"ملاحظات لا نص كامل. اللحظات الحقيقية تجعله لك.",nHook:"جملتك الأولى…",nPoint:"رأيك في جملة واحدة…",nStory:"لحظة حقيقية: متى وأين ومع من؟ مضحكة أو مؤلمة، لا بأس…",nTake:"الدرس + سؤال للمشاهدين…",ready:"جاهز — تحدّث",left:"للتخطيط",remember:"ساعدني أتذكر قصة",install:"للتثبيت على iPhone: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».",getReady:"استعد",live:"أخبار اليوم",src:"المصدر",tagline:"دقيقة أمام الكاميرا. كل يوم.",challenge:"تحدي 30 يومًا",day:"اليوم",streak:"أيام متتالية",today:"اليوم",viral:"رائج",trends:"اتجاهات",concepts:"أفكار كبرى",ielts:"IELTS",ufff:"أوووف",mine:"مواضيعي",todayPick:"موضوع اليوم",refresh:"مواضيع جديدة كل منتصف ليل",shuffle:"موضوع آخر",start:"ابدأ تسجيل دقيقة",aiScript:"نص بالذكاء الاصطناعي",save:"حفظ",saved:"محفوظ",done:"أُنجز اليوم ✓",hook:"الافتتاحية",point:"الفكرة الرئيسية",example:"قصة أو مثال",takeaway:"الخلاصة + دعوة للتفاعل",hHook:"أول 3 ثوانٍ: فاجئهم",hPoint:"رأي واحد واضح",hExample:"مثال من أوزبكستان أو من حياتك",hTake:"ماذا يفعل المشاهد أو يفكر الآن؟",answer:"الإجابة",reason:"السبب",other:"الرأي الآخر",hAns:"ابدأ بإجابة مباشرة",hRea:"السبب في جملة واحدة",hEx:"مثال حقيقي",hOth:"أظهر أنك ترى رأيًا آخر",frame:"هيكل الستين ثانية",frameP2:"يجب أن تذكر",lineup:"قائمة اليوم",prep:"استعد",speak:"تحدّث",stop:"إنهاء",skip:"تخطَّ التحضير",words:"كلمة",wpm:"كلمة/دقيقة",fillers:"كلمات حشو",tHint:"يظهر كلامك هنا إذا عمل الإملاء الصوتي — أو اكتب ما قلته.",feedback:"تقييم بالذكاء الاصطناعي",fresh:"مواضيع جديدة بالذكاء الاصطناعي",aiWait:"يفكر…",aiOff:"ميزات الذكاء الاصطناعي تعمل داخل Claude. على خادمك الخاص، اربط مفتاح API.",verify:"محتوى من الذكاء الاصطناعي — تحقق من المعلومات قبل النشر.",part:"الجزء",camOff:"لا يمكن فتح الكاميرا هنا. صوّر بهاتفك — المؤقت يضبط الإيقاع.",history:"السجل",noHist:"ستظهر تسجيلاتك المكتملة هنا.",savedT:"المواضيع المحفوظة",noSaved:"اضغط حفظ للاحتفاظ بالموضوع هنا.",add:"إضافة",addPh:"اكتب موضوعك…",noMine:"أضف مواضيعك أدناه — ستدخل في الاختيار العشوائي.",settings:"الإعدادات",prepS:"وقت التخطيط",speakS:"وقت الحديث",backup:"انسخ تقدّمك أو الصق نسخة لاستعادتها",copy:"نسخ",copied:"تم النسخ",importL:"الصق نسخة احتياطية للاستعادة",restore:"استعادة",vocab:"كلمات للاستخدام",close:"جملة الختام",points:"النقاط",score:"الدرجة",strengths:"ما نجح",fixes:"حسّنه في المرة القادمة",better:"افتتاحية أقوى",band:"درجة IELTS التقديرية",seen:"شوهد",sec:"ث",again:"سجّل مجددًا",resTitle:"مراجعة التسجيل",completeMsg:"اكتمل اليوم — نراك غدًا.",newAdded:"مواضيع جديدة أُضيفت",open:"فتح",del:"حذف",aiFail:"الذكاء الاصطناعي مشغول الآن. حاول بعد دقيقة.",min:"د"}};
 const LANGNAME={en:'English',ru:'Russian',uz:'Uzbek (Latin script)',ar:'Arabic'};
 
 /* ---------- state ---------- */
@@ -296,7 +322,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){re
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
-const S=Object.assign({lang:null,start:null,done:[],saved:[],mine:[],seen:{},ai:{},prep:15,speak:60,hist:[],part:2},load());
+const S=Object.assign({lang:null,start:null,done:[],saved:[],mine:[],seen:{},ai:{},prep:30,speak:60,hist:[],part:2},load());
 if(!S.start)S.start=today();
 if(!S.lang){const n=(navigator.language||'en').slice(0,2);S.lang=['ru','uz','ar'].includes(n)?n:'en'}
 const t=k=>(T[S.lang]&&T[S.lang][k])||T.en[k]||k;
@@ -322,10 +348,12 @@ function dayNum(){const [y,m,dd]=S.start.split('-').map(Number);const s=new Date
 
 /* ---------- render ---------- */
 function frameRows(c,it){
-  if(c==='ielts'&&S.part===2&&it&&it.b)return {h:t('frameP2'),rows:it.b.map(x=>[x,''])};
-  if(c==='ielts')return {h:t('frame'),rows:[[t('answer'),t('hAns')],[t('reason'),t('hRea')],[t('example'),t('hEx')]].concat(S.part===3?[[t('other'),t('hOth')]]:[])};
-  return {h:t('frame'),rows:[[t('hook'),t('hHook')],[t('point'),t('hPoint')],[t('example'),t('hExample')],[t('takeaway'),t('hTake')]]};
+  if(c==='ielts'&&S.part===2&&it&&it.b)return {h:t('plan'),rows:it.b.map((x,i)=>[x,'','b'+i,t('nStory')])};
+  if(c==='ielts')return {h:t('plan'),rows:[[t('answer'),t('hAns'),'a',t('nPoint')],[t('reason'),t('hRea'),'r',''],[t('example'),t('hEx'),'e',t('nStory')]].concat(S.part===3?[[t('other'),t('hOth'),'o','']]:[])};
+  return {h:t('plan'),rows:[[t('hook'),t('hHook'),'hook',t('nHook')],[t('point'),t('hPoint'),'point',t('nPoint')],[t('example'),t('hExample'),'story',t('nStory')],[t('takeaway'),t('hTake'),'take',t('nTake')]]};
 }
+const notesOf=it=>it&&S.notes&&S.notes[it.t]||{};
+const notesText=(c,it)=>{const n=notesOf(it);return frameRows(c,it).rows.filter(r=>n[r[2]]).map(r=>r[0]+': '+n[r[2]]).join('; ')};
 function render(){
   const ar=S.lang==='ar';document.documentElement.lang=S.lang;document.documentElement.dir=ar?'rtl':'ltr';
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
@@ -351,8 +379,11 @@ function render(){
   const sa=$('#cueSrc');if(it&&it.u&&/^https:\/\//.test(it.u)){sa.href=it.u;sa.textContent=t('src')+': '+(it.s||new URL(it.u).hostname)+' ↗';sa.hidden=false}else sa.hidden=true;
   $('#cueB').hidden=true;
   $('#mineAdd').hidden=tab!=='mine';
+  if(render.k!==(it&&it.t)){render.k=it&&it.t;$('#remOut').hidden=true}
   const fr=frameRows(c,it);$('#frameH').textContent=fr.h;
-  $('#frame').innerHTML=fr.rows.map(r=>`<div><p style="margin:0"><b class="${c==='ielts'&&S.part===2?'en':''}">${esc(r[0])}</b><span>${esc(r[1])}</span></p></div>`).join('');
+  const nv=notesOf(it);
+  $('#frame').innerHTML=fr.rows.map(r=>`<div><div><p style="margin:0"><b class="${c==='ielts'&&S.part===2?'en':''}">${esc(r[0])}</b><span>${esc(r[1])}</span></p><textarea class="nt" data-k="${r[2]}" rows="1" placeholder="${esc(r[3])}" aria-label="${esc(r[0])}" ${it?'':'disabled'}>${esc(nv[r[2]]||'')}</textarea></div></div>`).join('');
+  $('#remBtn').disabled=!aiOn()||!it;$('#remBtn').hidden=!aiOn();
   ['goBtn','shufBtn','scrBtn','savBtn'].forEach(id=>$('#'+id).disabled=!it);
   const sv=it&&S.saved.some(s=>s.t===it.t);$('#savBtn').setAttribute('aria-pressed',!!sv);$('#savBtn').textContent=sv?t('saved'):t('save');
   $('#frBtn').disabled=!aiOn()||tab==='mine';$('#scrBtn').disabled=!aiOn()||!it;$('#aiNote').hidden=aiOn();
@@ -371,6 +402,7 @@ function render(){
 
 /* ---------- actions ---------- */
 function shuffle(){
+  if(planning)stopPlan();
   const c=curCat(),k=actKey(c),p=pool(c);if(!p.length)return;
   let seen=S.seen[k]||[];if(seen.length>=p.length)seen=[];
   const now=cur();let left=p.filter(x=>!seen.includes(x.t)&&(!now||x.t!==now.t));if(!left.length)left=p;
@@ -382,7 +414,7 @@ function toggleSave(){const it=cur();if(!it)return;const i=S.saved.findIndex(s=>
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.l){S.lang=b.dataset.l;render();return}
-  if(b.dataset.tab){tab=b.dataset.tab;$('#aiP').hidden=true;render();return}
+  if(b.dataset.tab){if(planning)stopPlan();tab=b.dataset.tab;$('#aiP').hidden=true;render();return}
   if(b.dataset.part){S.part=+b.dataset.part;$('#aiP').hidden=true;render();return}
   if(b.dataset.go){tab=b.dataset.go;render();$('#cue').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.open!=null){const s=S.saved[+b.dataset.open];tab=s.c==='today'?'viral':s.c;act[actKey(tab)]={t:s.t,h:s.h,b:s.b};render();$('#cue').scrollIntoView({behavior:'smooth'});return}
@@ -433,7 +465,7 @@ async function transcribe(blob){
 /* Live news: once a day on your own host (Gemini + Google Search), cached by the server */
 async function loadNews(){
   if(!HOSTED||(S.news&&S.news.d===today()))return;
-  if(S.newsTry&&Date.now()-S.newsTry<3*3600e3)return;S.newsTry=Date.now();persist();
+  if(S.newsTry2&&Date.now()-S.newsTry2<3*3600e3)return;S.newsTry2=Date.now();persist();
   try{const r=await fetch('/api/news?d='+today());if(!r.ok)return;const j=await r.json();
     const items=(j.items||[]).filter(x=>x&&x.t).slice(0,8).map(x=>({t:String(x.t).slice(0,160),h:String(x.h||'').slice(0,220),u:x.u,s:x.s,live:1}));
     if(items.length){S.news={d:today(),items};render()}}catch(e){}
@@ -444,7 +476,7 @@ const times=()=>{if(curCat()==='ielts')return S.part===1?[5,30]:S.part===2?[60,1
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function setPhase(p,secs){
-  phase=p;dur=secs;end=Date.now()+secs*1000;$('#phase').textContent=t(p);
+  phase=p;dur=secs;end=Date.now()+secs*1000;$('#phase').textContent=p==='prep'?t('getReady'):t(p);
   $('#arc').style.stroke=p==='prep'?'#ffffff':'var(--red)';$('#skipBtn').hidden=p!=='prep';
   if(p==='speak'){spokeStart=Date.now();beep(880,.25);
     startRecs()}
@@ -456,15 +488,28 @@ function tick(){
   if(left<=0){if(phase==='prep'){setPhase('speak',times()[1])}else{finish();return}}
   raf=requestAnimationFrame(tick);
 }
+let planning=false,planEnd=0,planIv=0;
+function ensureAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function stopPlan(){planning=false;clearInterval(planIv);$('#planClock').hidden=true;$('#frameP').classList.remove('on');$('#goBtn').textContent=t('start')}
+function beginPlan(){
+  const pr=times()[0];if(!cur())return;ensureAudio();
+  if(pr<=0){startTake();return}
+  planning=true;planEnd=Date.now()+pr*1000;$('#frameP').classList.add('on');$('#goBtn').textContent=t('ready');
+  const pc=$('#planClock');pc.hidden=false;
+  const up=()=>{const l=Math.max(0,Math.ceil((planEnd-Date.now())/1000));pc.textContent=fmt(l)+' '+t('left');if(l<=0){stopPlan();startTake()}};
+  up();clearInterval(planIv);planIv=setInterval(up,250);
+  $('#frameP').scrollIntoView({behavior:'smooth',block:'start'});
+  const first=$('#frame .nt');if(first)setTimeout(()=>first.focus({preventScroll:true}),350);
+}
 function startTake(){
-  const it=cur();if(!it)return;
+  const it=cur();if(!it)return;if(planning)stopPlan();
   finals='';tick.w=0;$('#live').textContent='';
   if(dict){dict.start().catch(()=>{})}
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  ensureAudio();
   $('#ovT').textContent=it.t;
-  const fr=frameRows(curCat(),it);$('#ovB').innerHTML=fr.rows.map(r=>`<li>${esc(r[0])}</li>`).join('');
+  const fr=frameRows(curCat(),it),nv=notesOf(it);$('#ovB').innerHTML=fr.rows.map(r=>`<li>${esc(nv[r[2]]||r[0])}</li>`).join('');
   $('#ov').hidden=false;document.body.style.overflow='hidden';
-  const [pr,sp]=times();if(pr>0)setPhase('prep',pr);else setPhase('speak',sp);
+  setPhase('prep',3); // 3-2-1 so the camera is ready before you speak
   raf=requestAnimationFrame(tick);
   $('#cam').hidden=true;$('#camMsg').hidden=true;
   rec=null;arec=null;
@@ -496,7 +541,11 @@ function stats(){
   $('#sW').textContent=w;$('#sP').textContent=spoke>5&&w?Math.round(w/(spoke/60)):0;$('#sF').textContent=f;
 }
 $('#trans').oninput=stats;
-$('#goBtn').onclick=startTake;$('#againBtn').onclick=startTake;
+document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('.nt');if(!el)return;const it=cur();if(!it)return;
+  S.notes=S.notes||{};const n=S.notes[it.t]=Object.assign({},S.notes[it.t],{[el.dataset.k]:el.value.slice(0,400)});
+  if(!Object.values(n).some(Boolean))delete S.notes[it.t];
+  const ks=Object.keys(S.notes);if(ks.length>80)delete S.notes[ks[0]];persist()});
+$('#goBtn').onclick=()=>{if(planning){startTake()}else beginPlan()};$('#againBtn').onclick=startTake;
 $('#stopBtn').onclick=finish;$('#skipBtn').onclick=()=>setPhase('speak',times()[1]);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phase!=='idle')finish()});
 
@@ -507,7 +556,7 @@ const fail=e=>{aiBox(`<p>${esc(e&&e.code==='rate_limited'?t('aiFail'):(e&&e.code
 $('#scrBtn').onclick=async()=>{
   const it=cur(),c=curCat();if(!aiOn()||!it)return;busy($('#scrBtn'),true,'aiScript');
   const kind=c==='ielts'?`an IELTS Speaking Part ${S.part} answer (${S.part===2?'about 2 minutes':S.part===1?'about 30 seconds':'about 1 minute'})`:'a 60-second talking-head video for young people in Uzbekistan who are learning English';
-  try{const r=await aiJSON(`Write an outline for ${kind}, in simple natural English (B2 level). Topic: "${it.t}"${it.b?' Points to cover: '+it.b.join('; '):''}. Reply ONLY with JSON: {"hook":"one opening sentence","points":["3 short spoken sentences"],"close":"one closing sentence${c==='ielts'?'':' with a call to comment'}","vocab":[{"w":"5 useful English words or phrases","m":"meaning in ${LANGNAME[S.lang]}"}]}`,'quick');
+  try{const r=await aiJSON(`Write an outline for ${kind}, in simple natural English (B2 level). Topic: "${it.t}"${it.b?' Points to cover: '+it.b.join('; '):''}.${notesText(c,it)?` The speaker's own notes (any language): ${notesText(c,it)}. Build the outline AROUND their personal story, details and lesson; keep their facts, translate to English, do not invent new life events.`:' Leave a clear slot in point 2 like "[your own story about ...]" instead of inventing a personal story.'} Reply ONLY with JSON: {"hook":"one opening sentence","points":["3 short spoken sentences"],"close":"one closing sentence${c==='ielts'?'':' with a call to comment'}","vocab":[{"w":"5 useful English words or phrases","m":"meaning in ${LANGNAME[S.lang]}"}]}`,'quick');
     aiBox(`<h3>${esc(t('aiScript'))}</h3><div class="k">${esc(t('hook'))}</div><p class="en" lang="en">${esc(r.hook)}</p><div class="k">${esc(t('points'))}</div><ol class="en" lang="en">${(r.points||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="k">${esc(t('close'))}</div><p class="en" lang="en">${esc(r.close)}</p><div class="k">${esc(t('vocab'))}</div><ul class="voc">${(r.vocab||[]).map(v=>`<li><b class="en" lang="en">${esc(v.w)}</b> — ${esc(v.m)}</li>`).join('')}</ul>`);
   }catch(e){fail(e)}busy($('#scrBtn'),false,'aiScript');
 };
@@ -523,15 +572,25 @@ $('#frBtn').onclick=async()=>{
     render();
   }catch(e){fail(e)}busy($('#frBtn'),false,'fresh');
 };
+$('#remBtn').onclick=async()=>{
+  const it=cur(),c=curCat();if(!aiOn()||!it)return;const b=$('#remBtn');busy(b,true,'remember');
+  try{const r=await aiJSON(`Topic for a one-minute talk: "${it.t}". Ask the speaker 3 short, specific, warm questions in ${LANGNAME[S.lang]} that help them recall a REAL moment from their own life for this topic: one surprising or funny moment, one mistake or struggle, one lesson or person who taught them. Make them concrete (when, where, who). Reply ONLY with JSON {"q":["...","...","..."]}`,'quick');
+    const o=$('#remOut');o.innerHTML=(r.q||[]).slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('');o.hidden=!o.innerHTML;
+  }catch(e){const o=$('#remOut');o.innerHTML=`<li>${esc(t('aiFail'))}</li>`;o.hidden=false}
+  busy(b,false,'remember');
+};
 $('#fbBtn').onclick=async()=>{
   const it=cur(),c=curCat(),tx=$('#trans').value.trim();if(!aiOn()){$('#fbOut').innerHTML=`<p class="note">${esc(t('aiOff'))}</p>`;return}if(!tx||!it)return;
   busy($('#fbBtn'),true,'feedback');
-  try{const r=await aiJSON(`You are a speaking coach for short-form video creators and IELTS candidates. Topic: "${it.t}". Category: ${c}${c==='ielts'?' Part '+S.part:''}. Speaking time: ${Math.round(spoke)} seconds. Transcript (auto-dictated, may contain recognition errors): """${tx.slice(0,4000)}""". Reply ONLY with JSON: {"score":integer 1-10 for a short video,"band":${c==='ielts'?'IELTS band 4-9 in steps of 0.5':'null'},"strengths":["2-3 short items"],"fixes":["3 concrete items; quote the weak English phrase and give a better English version"],"betterHook":"one stronger English opening sentence"}. Write strengths and fixes in ${LANGNAME[S.lang]}; keep quoted English phrases in English.`);
+  try{const r=await aiJSON(`You are a speaking coach for short-form video creators and IELTS candidates. Topic: "${it.t}". Category: ${c}${c==='ielts'?' Part '+S.part:''}. Speaking time: ${Math.round(spoke)} seconds. Transcript (auto-dictated, may contain recognition errors): """${tx.slice(0,4000)}""".${notesText(c,it)?' Their planning notes were: '+notesText(c,it)+'. Say whether they actually told their personal story and landed the lesson.':''} Reply ONLY with JSON: {"score":integer 1-10 for a short video,"band":${c==='ielts'?'IELTS band 4-9 in steps of 0.5':'null'},"strengths":["2-3 short items"],"fixes":["3 concrete items; quote the weak English phrase and give a better English version"],"betterHook":"one stronger English opening sentence"}. Write strengths and fixes in ${LANGNAME[S.lang]}; keep quoted English phrases in English.`);
     $('#fbOut').innerHTML=`<div class="panel aiout"><div class="row" style="margin:0;align-items:baseline"><div><div class="k">${esc(t('score'))}</div><div class="big">${esc(r.score)}/10</div></div>${r.band?`<div><div class="k">${esc(t('band'))}</div><div class="big">${esc(r.band)}</div></div>`:''}</div><div class="k">${esc(t('strengths'))}</div><ul>${(r.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="k">${esc(t('fixes'))}</div><ul>${(r.fixes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="k">${esc(t('better'))}</div><p class="en" lang="en">${esc(r.betterHook)}</p><p class="warn">${esc(t('verify'))}</p></div>`;
   }catch(e){$('#fbOut').innerHTML=`<p class="note">${esc(t('aiFail'))}</p>`}busy($('#fbBtn'),false,'feedback');
 };
 
 render();loadNews();
+if(HOSTED&&'serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(HOSTED&&ios&&!standalone&&!S.instHide){$('#inst').hidden=false;$('#instX').onclick=()=>{S.instHide=1;persist();$('#inst').hidden=true}}}
 if(window.claude&&claude.use){
   claude.use('sample').then(s=>{smp=s;render()}).catch(()=>{});
   claude.use('dictation').then(d=>{if(!d)return;dict=d;
