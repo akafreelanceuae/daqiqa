@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daqiqa — one minute a day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident studio coach — short, warm, direct.
+   IDEA: the red "ON AIR" light and a presenter's cue card.
+   PICTURE: the topic itself on a big red cue card; the live take is a full-screen countdown ring.
+   COLOUR and TYPE: recording red #e8352b dominant, ink black/white support, cobalt #2747e0 for AI. Unbounded titles, Manrope body, Plex Arabic.
+   LAYOUT: one app column (max 760px): header, 30-day strip, category scroller, cue card, actions, lineup, review, library. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#0f0f11);--ink:light-dark(#141414,#f1f0ee);--mut:light-dark(#5f5d58,#a8a6a1);--line:light-dark(#e2dfd8,#2a2a2e);--card:light-dark(#ffffff,#18181b);--red:#e8352b;--red2:light-dark(#fde8e6,#3a1714);--ai:light-dark(#2747e0,#7d93ff);--ok:light-dark(#1f8a4c,#4fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+:lang(ar) body,body:lang(ar){font-family:"IBM Plex Sans Arabic",Manrope,sans-serif}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:12px;padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+.en{direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px var(--red2);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px transparent}}
+.brand h1{font-size:22px}.brand small{display:block;color:var(--mut);font-size:13px}
+.langs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px}
+.langs button{min-height:38px;padding:0 11px;background:none;font-size:14px;border-radius:10px}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="wrap top">
+  <div class="brand"><span class="dot" aria-hidden="true"></span><div><h1>Daqiqa</h1><small data-i="tagline">One minute on camera. Every day.</small></div></div>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-l="en">EN</button><button data-l="ru">RU</button><button data-l="uz">UZ</button><button data-l="ar">عربي</button>
+  </div>
+</header>
+
+<style>
+.strip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:6px}
+.strip b{font-family:Unbounded,sans-serif;font-size:28px;line-height:1}
+.strip .lab{color:var(--mut);font-size:13px}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--line);display:block}
+.dots i.on{background:var(--red)}.dots i.now{outline:2px solid var(--ink);outline-offset:1px}
+.streak{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.streak strong{color:var(--ink)}
+</style>
+<section class="wrap" aria-label="30-day challenge">
+  <div class="strip">
+    <div><div class="lab" data-i="challenge">30-day challenge</div><b><span data-i="day">Day</span> <span id="dayN">1</span>/30</b></div>
+    <div class="dots" id="dots"></div>
+    <div class="streak"><span><strong id="stk">0</strong> <span data-i="streak">day streak</span></span><span id="doneMsg"></span></div>
+  </div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:42px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<nav class="wrap tabs" id="tabs" role="tablist"></nav>
+
+<style>
+.cue{position:relative;background:var(--red);color:#fff;border-radius:24px;padding:22px 22px 24px;margin-top:10px;overflow:hidden;min-height:250px;display:flex;flex-direction:column;gap:14px}
+.cue::after{content:"";position:absolute;inset:auto -60px -90px auto;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}
+.cue .meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;opacity:.92;flex-wrap:wrap}
+.cue h2{font-size:clamp(25px,5.4vw,38px);font-weight:700;position:relative}
+.cue .hk{font-size:17px;opacity:.95;font-style:italic;position:relative}
+.cue ul{margin:0;padding-inline-start:20px;position:relative}
+.parts{display:flex;gap:6px;position:relative}
+.parts button{min-height:36px;background:rgba(255,255,255,.18);color:#fff;font-size:14px}
+.parts button[aria-pressed=true]{background:#fff;color:var(--red)}
+.tag{background:rgba(255,255,255,.22);border-radius:6px;padding:1px 7px}
+.src{position:relative;color:#fff;font-size:14px;font-weight:700;text-underline-offset:3px;align-self:flex-start}
+.empty{opacity:.9}
+.mine-add{display:flex;gap:8px;margin-top:10px}
+.mine-add input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.mine-add button{background:var(--ink);color:var(--bg)}
+</style>
+<main class="wrap">
+  <article class="cue" id="cue" aria-live="polite">
+    <div class="meta"><span id="cueCat"></span><span id="cueInfo"></span></div>
+    <div class="parts" id="parts" hidden></div>
+    <h2 class="en" lang="en" id="cueT"></h2>
+    <p class="hk en" lang="en" id="cueH"></p>
+    <a id="cueSrc" class="src" hidden target="_blank" rel="noopener"></a>
+    <ul class="en" lang="en" id="cueB" hidden></ul>
+  </article>
+  <form class="mine-add" id="mineAdd" hidden><input id="mineIn" lang="en" dir="ltr" data-ph="addPh" placeholder="Write your own topic…" maxlength="160"><button data-i="add">Add</button></form>
+
+<style>
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.acts .go{grid-column:1/-1;background:var(--ink);color:var(--bg);min-height:56px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.acts .go::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--red)}
+.sec{background:var(--card);border:1px solid var(--line);font-size:14px;padding:0 8px}
+.sec.ai{color:var(--ai);border-color:color-mix(in srgb,var(--ai) 40%,var(--line))}
+.sec[aria-pressed=true]{background:var(--red2);border-color:var(--red)}
+.sec:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:var(--mut);margin:8px 2px 0}
+@media(max-width:420px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <div class="acts">
+    <button class="go" id="goBtn" data-i="start">Start 1-minute take</button>
+    <button class="sec" id="shufBtn" data-i="shuffle">Shuffle</button>
+    <button class="sec ai" id="scrBtn" data-i="aiScript">AI script</button>
+    <button class="sec ai" id="frBtn" data-i="fresh">Fresh AI topics</button>
+    <button class="sec" id="savBtn" data-i="save" aria-pressed="false">Save</button>
+  </div>
+  <p class="note" id="aiNote" hidden data-i="aiOff">AI works inside Claude. On your own server, connect an API key.</p>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.panel h3{font-size:17px;margin-bottom:10px}
+.frame{display:grid;gap:10px;counter-reset:f}
+.frame div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.frame div::before{counter-increment:f;content:counter(f);width:34px;height:34px;border-radius:50%;background:var(--red2);color:var(--red);display:grid;place-items:center;font-weight:800}
+.frame b{display:block}.frame span{color:var(--mut);font-size:14px}
+.aiout{border-color:color-mix(in srgb,var(--ai) 45%,var(--line))}
+.aiout p,.aiout li{margin:4px 0}.aiout .k{font-size:13px;color:var(--ai);font-weight:800;margin-top:10px}
+.voc{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
+.voc li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:14px}
+.warn{font-size:12px;color:var(--mut);margin-top:10px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(1turn)}}
+</style>
+  <section class="panel" id="frameP"><h3 id="frameH"></h3><div class="frame" id="frame"></div></section>
+  <section class="panel aiout" id="aiP" hidden></section>
+
+<style>
+.res .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.res .stats div{background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+.res .stats b{display:block;font-family:Unbounded,sans-serif;font-size:24px}
+.res .stats span{font-size:12px;color:var(--mut)}
+.res textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:12px;font-size:16px;resize:vertical}
+.res video{width:100%;border-radius:14px;margin-bottom:10px;background:#000}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row button,.row a{flex:1}
+.pri{background:var(--ai);color:#fff}
+.row a{display:grid;place-items:center;min-height:44px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+.big{font-family:Unbounded,sans-serif;font-size:34px;color:var(--ai)}
+</style>
+  <section class="panel res" id="resP" hidden>
+    <h3 data-i="resTitle">Take review</h3>
+    <video id="playback" controls playsinline hidden></video>
+    <div class="stats"><div><b id="sW">0</b><span data-i="words">words</span></div><div><b id="sP">0</b><span data-i="wpm">words/min</span></div><div><b id="sF">0</b><span data-i="fillers">filler words</span></div></div>
+    <label for="trans" class="note" data-i="tHint">Your speech appears here if dictation works, or paste/type what you said.</label>
+    <textarea id="trans" lang="en" dir="ltr"></textarea>
+    <div class="row"><button class="pri" id="fbBtn" data-i="feedback">Get AI feedback</button><button class="sec" id="againBtn" data-i="again">Record again</button><a id="dl" hidden download="daqiqa-take.webm">⬇</a></div>
+    <div id="fbOut"></div>
+  </section>
+
+<style>
+.lineup{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.lineup button{background:var(--card);border:1px solid var(--line);text-align:start;padding:12px 14px;min-height:84px;display:flex;flex-direction:column;gap:4px;font-weight:600}
+.lineup button small{color:var(--red);font-weight:800;font-size:12px}
+.lineup button span{font-size:15px;line-height:1.35}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 0 10px;flex-wrap:wrap}
+.lh h3{font-size:18px}.lh span{font-size:13px;color:var(--mut)}
+</style>
+  <div class="lh"><h3 data-i="lineup">Today's lineup</h3><span data-i="refresh">New topics every midnight</span></div>
+  <div class="lineup" id="lineup"></div>
+
+<style>
+.lib{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.lib li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px}
+.lib li span{flex:1;font-size:15px}.lib li small{color:var(--mut);font-size:12px;white-space:nowrap}
+.lib li button{min-height:36px;padding:0 10px;background:var(--bg);font-size:13px}
+.lib .x{color:var(--mut)}
+details.panel summary{cursor:pointer;font-weight:800;min-height:28px}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.set label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.set select,.bk textarea{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.bk textarea{width:100%;min-height:80px;padding:10px;margin-top:8px;font-size:13px}
+footer{color:var(--mut);font-size:12px;padding:24px 0 40px}
+</style>
+  <div class="lh"><h3 data-i="savedT">Saved topics</h3></div>
+  <ul class="lib" id="savedL"></ul>
+  <div class="lh"><h3 data-i="history">History</h3></div>
+  <ul class="lib" id="histL"></ul>
+
+  <details class="panel">
+    <summary data-i="settings">Settings</summary>
+    <div class="set">
+      <label><span data-i="prepS">Prep time</span><select id="prepSel"></select></label>
+      <label><span data-i="speakS">Speaking time</span><select id="speakSel"></select></label>
+    </div>
+    <div class="bk">
+      <p class="note" data-i="backup">Backup</p>
+      <div class="row"><button class="sec" id="cpBtn" data-i="copy">Copy</button><button class="sec" id="rsBtn" data-i="restore">Restore</button></div>
+      <textarea id="bkTxt" dir="ltr" data-ph="importL" placeholder="Paste a backup to restore"></textarea>
+    </div>
+  </details>
+  <footer>Daqiqa · <span data-i="verify">AI-generated — check facts before posting.</span></footer>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:#0b0b0c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(20px,env(safe-area-inset-top)) 20px 24px;overflow:auto}
+.ov[hidden]{display:none}
+.ov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;transform:scaleX(-1)}
+.ov>*:not(video){position:relative}
+.ring{width:min(62vw,280px);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .bgc{stroke:rgba(255,255,255,.14)}.ring .fg{stroke:var(--red);stroke-linecap:round;transition:stroke .3s}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center}
+.ring b{font-family:Unbounded,sans-serif;font-size:clamp(46px,14vw,72px);line-height:1}
+.ring span{font-size:15px;font-weight:800;letter-spacing:.02em}
+.ov h2{font-size:clamp(19px,4.6vw,26px);max-width:640px;text-align:center}
+.ov ol{max-width:560px;margin:0;font-size:16px;opacity:.85}
+.live{min-height:24px;max-width:560px;text-align:center;opacity:.7;font-size:15px}
+.ovb{display:flex;gap:10px}
+.ovb button{background:#fff;color:#111;min-width:130px}.ovb .ghost{background:rgba(255,255,255,.14);color:#fff}
+.camMsg{font-size:13px;opacity:.7;max-width:420px;text-align:center}
+</style>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Recording">
+  <video id="cam" muted playsinline autoplay hidden></video>
+  <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bgc" cx="100" cy="100" r="90"/><circle class="fg" id="arc" cx="100" cy="100" r="90" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg>
+    <div class="c"><span id="phase"></span><b id="clock">1:00</b></div></div>
+  <h2 class="en" lang="en" id="ovT"></h2>
+  <ol class="en" lang="en" id="ovB"></ol>
+  <p class="live en" lang="en" id="live"></p>
+  <p class="camMsg" id="camMsg" hidden data-i="camOff">Camera can't open here. Record with your phone camera — this timer keeps pace.</p>
+  <div class="ovb"><button class="ghost" id="skipBtn" data-i="skip">Skip prep</button><button id="stopBtn" data-i="stop">Finish</button></div>
+</div>
+
+<script>
+{
+/* ---------- topic bank (spoken content stays English) ---------- */
+const B={
+viral:[
+["Uzbek parents' advice that is secretly genius","My mom said one sentence that changed how I spend money."],
+["Why so many young people want to leave Tashkent — and why some come back","I asked friends who left. Not all of them are happy."],
+["The real cost of a 'cheap' gadget","I saved twenty dollars and lost a whole week."],
+["One habit that doubled my productivity","I deleted one app and got three hours back."],
+["Plov is not just food — it's a social network","Thursday plov taught me more about networking than LinkedIn."],
+["Stop learning English only from textbooks","I studied grammar for years and still froze in a real conversation."],
+["How to say no without feeling guilty","In our culture 'no' feels rude. Here's a polite way to say it."],
+["800 wedding guests and a bank loan","Would you start married life in debt for one night?"],
+["What nobody tells you about your first job","Your first salary is not the real payment."],
+["Why your phone is making you bored","Boredom is not a bug. It's where ideas come from."],
+["Three money mistakes students make","I made all three in my first year."],
+["Is a university degree still worth it?","Some people with no degree earn more than their teachers."],
+["The 5-minute rule for beating laziness","Tell yourself five minutes. You'll rarely stop at five."],
+["Things foreigners find surprising about Uzbekistan","My foreign friend couldn't believe this happens every day."],
+["AI won't take your job — a person using AI will","The person next to you just got faster."],
+["How I'd learn any skill in 30 days","Day one matters less than day twelve."],
+["The dark side of motivation videos","Watching success feels like success. It isn't."],
+["Bazaar bargaining is a masterclass in negotiation","Chorsu sellers negotiate better than most MBA graduates."],
+["Post before you feel ready","My first video was bad. That's exactly why I made a second one."],
+["Three small-talk phrases that always work in English","You don't need perfect grammar. You need these three lines."],
+["Looking rich vs being rich","A new phone on credit is not wealth."],
+["Why young people hate phone calls","If my phone rings, I assume something is wrong."],
+["One book that changed how I think","I read it in two days and it changed one big decision."],
+["The friend who always says 'tomorrow'","Tomorrow is the most expensive word in any language."],
+["What I'd tell myself at 15","I wasted two years worrying about the wrong things."]],
+trends:[
+["AI tools doing homework: cheating or a new skill?"],["Short videos vs long videos: is our attention dying?"],["Working remotely from Tashkent for foreign companies"],["Electric cars on Uzbek roads"],["Freelancing from Uzbekistan: is it a real career?"],["Crypto: investment or gambling?"],["The four-day work week"],["Deepfakes: what can we still trust online?"],["Korean, Chinese or English: which language pays more?"],["Online marketplaces are changing how we shop"],["Students starting businesses before graduation"],["The gym boom: fitness as a lifestyle"],["Digital nomads discovering Samarkand and Bukhara"],["Why everyone is starting a podcast"],["Will smart glasses replace phones?"],["Subscription fatigue: too many monthly payments"],["Summer heat in Central Asia: how should cities adapt?"],["Mental health is becoming less taboo"],["Should kids under 16 be banned from social media?"],["Cashless payments and the end of cash"],["AI girlfriends and boyfriends: a lonely future?"],["Second-hand fashion is becoming cool"]],
+concepts:[
+["The Pareto principle","About 80% of results come from 20% of causes."],["Compound interest","Small gains repeated over time become huge."],["The sunk cost fallacy","Continuing something only because you already invested in it."],["The Dunning–Kruger effect","Beginners often overestimate their skill."],["Opportunity cost","The real price of a choice is the best option you gave up."],["Parkinson's law","Work expands to fill the time you give it."],["Confirmation bias","We notice facts that agree with what we already believe."],["Second-order thinking","Asking: and then what happens?"],["Survivorship bias","We study the winners and forget the many who failed."],["The hedonic treadmill","New things make us happy for a short time, then normal again."],["Inversion","To succeed, first ask how you would fail."],["Goodhart's law","When a number becomes a target, it stops measuring well."],["Network effects","A product becomes more valuable as more people use it."],["Loss aversion","Losing 100 hurts more than winning 100 feels good."],["Occam's razor","The simplest explanation is usually right."],["The Lindy effect","The longer something has lasted, the longer it will likely last."],["The spotlight effect","People notice you far less than you think."],["First-principles thinking","Break a problem into basic truths and rebuild."],["Hanlon's razor","Don't assume bad intent when a mistake explains it."],["Anchoring","The first number you hear shapes every number after it."],["Social proof","We copy what others are doing, especially when unsure."],["The placebo effect","Believing in a treatment can make you feel better."],["Delayed gratification","Giving up a small reward now for a bigger one later."],["Diminishing returns","Each extra hour of effort gives you less than the last."],["The prisoner's dilemma","Why two smart people may fail to cooperate."],["Deep work","Focused work without distraction creates rare value."],["Inflation","Why the same money buys less every year."],["Moral hazard","People take more risks when someone else pays for them."]],
+ufff:[
+["Marrying for love or for family approval?","This one will start a fight at your dinner table."],["Should parents choose your university?","Your life, their money. Who decides?"],["Living with parents after marriage: yes or no?","Half of you will disagree with me."],["Quit a stable job for a startup?","Safety or freedom — you can't have both at the start."],["Expensive weddings should be limited by law","Unpopular opinion incoming."],["Grades don't measure intelligence","My worst student was the smartest person in the room."],["Should the bill be split on a first meeting?","Old tradition or new fairness?"],["Being rich is a skill, not luck","Luck opens the door. Skill keeps you inside."],["Social media makes us lonelier","500 followers, nobody to call at 2 a.m."],["Never lend money to friends","I lost a friend and the money."],["Being late: rude or just our culture?","'I'm 5 minutes away' means 40 minutes here."],["Tutoring centers are a business, not education","Who really profits from your exam stress?"],["Hometown or the capital: where is life better?","Tashkent isn't the only place to win."],["Homework should be cancelled","Hear me out before you disagree."],["Is it okay to share your salary publicly?","Secrecy about money helps someone — who?"],["Influencers are the new celebrities — do they deserve it?","Fame used to need talent. Now it needs Wi-Fi."],["Coding should be taught before history","Controversial, I know."],["Should 18-year-olds move out?","Independence or staying close to family?"],["Gossip is social glue","Everyone says they hate gossip. Everyone listens."],["A foreign diploma is overrated","Your skills travel. Your paper doesn't always."],["Phones should be banned in schools","I would have hated this rule at 15."],["Better to be respected or liked?","You rarely get both."],["Is it fair that looks affect your salary?","Studies keep finding the same uncomfortable result."],["Children should earn their pocket money","Free money teaches nothing."]],
+ielts:{
+p1:["Do you work or are you a student?","Tell me about your hometown.","Do you enjoy cooking?","What kind of weather do you like?","How often do you read books?","What music do you listen to?","Do you get enough sleep?","What do you usually do at weekends?","How much time do you spend on your phone?","Do you prefer to spend time alone or with friends?","Do you like shopping?","How do you usually travel to work or school?","Do you play any sports?","What did you do on your last holiday?","Describe your morning routine.","How do you celebrate your birthday?","Do you like taking photos?","Is your neighbourhood noisy or quiet?","Do you have any plants at home?","What is your favourite food?"],
+p2:[["Describe a person who inspires you","who this person is","how you know them","what they do","and explain why they inspire you"],["Describe a memorable journey","where you went","who you went with","what happened","and explain why it was memorable"],["Describe a skill you learned recently","what the skill is","how you learned it","how long it took","and explain why you wanted to learn it"],["Describe a time you helped someone","who you helped","what the problem was","what you did","and explain how you felt"],["Describe a place in your city you like to visit","where it is","what it looks like","what you do there","and explain why you like it"],["Describe a book or film that changed your opinion","what it was","when you read or watched it","what it was about","and explain how it changed your mind"],["Describe a piece of technology you use every day","what it is","when you got it","how you use it","and explain why it is important to you"],["Describe a traditional celebration in your country","what it is","when it happens","what people do","and explain why it matters"],["Describe a goal you want to achieve","what the goal is","why you chose it","what you are doing to reach it","and explain how you will feel when you achieve it"],["Describe a difficult decision you made","what the decision was","when you made it","what options you had","and explain why it was difficult"],["Describe an app or website you find useful","what it is","how you found it","what you use it for","and explain why it is useful"],["Describe a teacher who influenced you","who the teacher was","what subject they taught","what they were like","and explain how they influenced you"]],
+p3:["Why do so many young people want to study abroad?","Will AI replace teachers in the future?","Should university education be free?","How has technology changed family relationships?","Are traditional celebrations losing importance?","Is it better to work for a big company or a small one?","Why do some people find it hard to save money?","Should cities limit private cars?","What makes a good leader?","Do celebrities have a responsibility to be role models?","How will jobs change in the next 20 years?","Is online learning as effective as classroom learning?","Why is tourism important for developing countries?","Should children start learning a second language early?"]}
+};
+const CATS=['viral','trends','concepts','ielts','ufff'];
+const DESC={viral:'relatable, viral-style personal or life-advice angles',trends:'current technology, money, culture and society trends (debate angles, no specific news claims)',concepts:'one big idea from psychology, economics or thinking (name + one-line definition in h)',ufff:'spicy but respectful debate topics and hot takes that make viewers comment',ielts:'IELTS Speaking questions'};
+const FALLBACK={trends:"Everyone is talking about this. Here's my honest take.",ielts:"",mine:"",concepts:""};
+
+/* ---------- interface text ---------- */
+const T={
+en:{live:"Live news",src:"Source",tagline:"One minute on camera. Every day.",challenge:"30-day challenge",day:"Day",streak:"day streak",today:"Today",viral:"Viral",trends:"Trends",concepts:"Big ideas",ielts:"IELTS",ufff:"Ufff",mine:"My topics",todayPick:"Today's pick",refresh:"New topics every midnight",shuffle:"Shuffle",start:"Start 1-minute take",aiScript:"AI script",save:"Save",saved:"Saved",done:"Done today ✓",hook:"Hook",point:"Main point",example:"Story or example",takeaway:"Takeaway + call to action",hHook:"First 3 seconds: surprise them",hPoint:"One clear opinion",hExample:"Something from Uzbekistan or your own life",hTake:"What should viewers do or think now?",answer:"Answer",reason:"Reason",other:"The other side",hAns:"Give a direct answer first",hRea:"Say why, in one sentence",hEx:"A real example",hOth:"Show you see another view",frame:"Your 60-second structure",frameP2:"You should say",lineup:"Today's lineup",prep:"PREPARE",speak:"SPEAK",stop:"Finish",skip:"Skip prep",words:"words",wpm:"words/min",fillers:"filler words",tHint:"Your speech appears here if dictation works — or type what you said.",feedback:"Get AI feedback",fresh:"Fresh AI topics",aiWait:"Thinking…",aiOff:"AI features work inside Claude. On your own deployment, connect an API key.",verify:"AI-generated content — check facts before posting.",part:"Part",camOff:"The camera can't open here. Film on your phone — this timer keeps pace.",history:"History",noHist:"Your finished takes will appear here.",savedT:"Saved topics",noSaved:"Tap Save on a topic to keep it here.",add:"Add",addPh:"Write your own topic…",noMine:"Add your own topics below — they join the shuffle.",settings:"Settings",prepS:"Prep time",speakS:"Speaking time",backup:"Backup your progress (copy) or paste one to restore",copy:"Copy",copied:"Copied",importL:"Paste a backup to restore",restore:"Restore",vocab:"Words to use",close:"Closing line",points:"Points",score:"Score",strengths:"What worked",fixes:"Fix next time",better:"Stronger hook",band:"Estimated IELTS band",seen:"seen",sec:"s",again:"Record again",resTitle:"Take review",completeMsg:"Day complete — see you tomorrow.",newAdded:"new topics added",open:"Open",del:"Remove",aiFail:"AI is busy right now. Try again in a minute.",min:"min"},
+ru:{live:"Новости сегодня",src:"Источник",tagline:"Минута на камеру. Каждый день.",challenge:"30-дневный челлендж",day:"День",streak:"дней подряд",today:"Сегодня",viral:"Вирусное",trends:"Тренды",concepts:"Большие идеи",ielts:"IELTS",ufff:"Уффф",mine:"Мои темы",todayPick:"Тема дня",refresh:"Новые темы каждую полночь",shuffle:"Другая тема",start:"Начать запись на 1 минуту",aiScript:"AI-сценарий",save:"Сохранить",saved:"Сохранено",done:"Сегодня сделано ✓",hook:"Хук",point:"Главная мысль",example:"История или пример",takeaway:"Вывод + призыв",hHook:"Первые 3 секунды: удивите",hPoint:"Одно чёткое мнение",hExample:"Пример из Узбекистана или вашей жизни",hTake:"Что зрителю сделать или подумать теперь?",answer:"Ответ",reason:"Причина",other:"Другая сторона",hAns:"Сначала прямой ответ",hRea:"Почему — одним предложением",hEx:"Реальный пример",hOth:"Покажите, что видите другое мнение",frame:"Структура на 60 секунд",frameP2:"Что нужно сказать",lineup:"Темы на сегодня",prep:"ПОДГОТОВКА",speak:"ГОВОРИТЕ",stop:"Завершить",skip:"Пропустить подготовку",words:"слов",wpm:"слов/мин",fillers:"слов-паразитов",tHint:"Если диктовка работает, речь появится здесь — иначе впишите, что сказали.",feedback:"AI-разбор",fresh:"Свежие AI-темы",aiWait:"Думаю…",aiOff:"AI-функции работают внутри Claude. На своём сервере подключите API-ключ.",verify:"Контент от AI — проверяйте факты перед публикацией.",part:"Часть",camOff:"Здесь камера недоступна. Снимайте на телефон — таймер задаёт темп.",history:"История",noHist:"Здесь появятся ваши записи.",savedT:"Сохранённые темы",noSaved:"Нажмите «Сохранить», чтобы оставить тему здесь.",add:"Добавить",addPh:"Своя тема…",noMine:"Добавьте свои темы ниже — они попадут в перемешивание.",settings:"Настройки",prepS:"Время подготовки",speakS:"Время речи",backup:"Скопируйте прогресс или вставьте копию для восстановления",copy:"Копировать",copied:"Скопировано",importL:"Вставьте копию для восстановления",restore:"Восстановить",vocab:"Слова для речи",close:"Финальная фраза",points:"Пункты",score:"Оценка",strengths:"Что получилось",fixes:"Исправить в следующий раз",better:"Сильнее хук",band:"Примерный балл IELTS",seen:"просмотрено",sec:"с",again:"Записать снова",resTitle:"Разбор дубля",completeMsg:"День засчитан — до завтра.",newAdded:"новых тем добавлено",open:"Открыть",del:"Удалить",aiFail:"AI сейчас занят. Попробуйте через минуту.",min:"мин"},
+uz:{live:"Bugungi yangilik",src:"Manba",tagline:"Har kuni kamera oldida bir daqiqa.",challenge:"30 kunlik marafon",day:"Kun",streak:"kunlik seriya",today:"Bugun",viral:"Viral",trends:"Trendlar",concepts:"Katta g'oyalar",ielts:"IELTS",ufff:"Ufff",mine:"Mening mavzularim",todayPick:"Bugungi mavzu",refresh:"Har yarim tunda yangi mavzular",shuffle:"Boshqa mavzu",start:"1 daqiqalik yozuvni boshlash",aiScript:"AI ssenariy",save:"Saqlash",saved:"Saqlandi",done:"Bugun bajarildi ✓",hook:"Hook (ilmoq)",point:"Asosiy fikr",example:"Hikoya yoki misol",takeaway:"Xulosa + chaqiriq",hHook:"Birinchi 3 soniya: hayratlantiring",hPoint:"Bitta aniq fikr",hExample:"O'zbekistondan yoki o'z hayotingizdan misol",hTake:"Endi tomoshabin nima qilishi yoki o'ylashi kerak?",answer:"Javob",reason:"Sabab",other:"Boshqa tomoni",hAns:"Avval to'g'ridan-to'g'ri javob bering",hRea:"Nega — bitta gapda",hEx:"Haqiqiy misol",hOth:"Boshqa fikrni ham ko'rishingizni ko'rsating",frame:"60 soniyalik tuzilma",frameP2:"Nimalarni aytish kerak",lineup:"Bugungi ro'yxat",prep:"TAYYORLANING",speak:"GAPIRING",stop:"Tugatish",skip:"Tayyorgarlikni o'tkazish",words:"so'z",wpm:"so'z/daq",fillers:"ortiqcha so'zlar",tHint:"Diktovka ishlasa, nutqingiz shu yerda chiqadi — aks holda aytganingizni yozing.",feedback:"AI tahlili",fresh:"Yangi AI mavzular",aiWait:"O'ylayapti…",aiOff:"AI funksiyalari Claude ichida ishlaydi. O'z serveringizda API kalitini ulang.",verify:"AI yaratgan kontent — joylashdan oldin faktlarni tekshiring.",part:"Qism",camOff:"Bu yerda kamera ochilmaydi. Telefoningizda suratga oling — taymer vaqtni ushlab turadi.",history:"Tarix",noHist:"Tugatilgan yozuvlaringiz shu yerda chiqadi.",savedT:"Saqlangan mavzular",noSaved:"Mavzuni shu yerda saqlash uchun «Saqlash»ni bosing.",add:"Qo'shish",addPh:"O'z mavzuingizni yozing…",noMine:"O'z mavzularingizni pastda qo'shing — ular aralashtirishga qo'shiladi.",settings:"Sozlamalar",prepS:"Tayyorgarlik vaqti",speakS:"Gapirish vaqti",backup:"Natijalaringizni nusxalang yoki tiklash uchun nusxani joylang",copy:"Nusxalash",copied:"Nusxalandi",importL:"Tiklash uchun nusxani joylang",restore:"Tiklash",vocab:"Ishlatiladigan so'zlar",close:"Yakuniy gap",points:"Fikrlar",score:"Ball",strengths:"Nima yaxshi chiqdi",fixes:"Keyingi safar tuzating",better:"Kuchliroq hook",band:"Taxminiy IELTS bali",seen:"ko'rildi",sec:"s",again:"Qayta yozish",resTitle:"Yozuv tahlili",completeMsg:"Kun yakunlandi — ertaga ko'rishguncha.",newAdded:"ta yangi mavzu qo'shildi",open:"Ochish",del:"O'chirish",aiFail:"AI hozir band. Bir daqiqadan so'ng urinib ko'ring.",min:"daq"},
+ar:{live:"أخبار اليوم",src:"المصدر",tagline:"دقيقة أمام الكاميرا. كل يوم.",challenge:"تحدي 30 يومًا",day:"اليوم",streak:"أيام متتالية",today:"اليوم",viral:"رائج",trends:"اتجاهات",concepts:"أفكار كبرى",ielts:"IELTS",ufff:"أوووف",mine:"مواضيعي",todayPick:"موضوع اليوم",refresh:"مواضيع جديدة كل منتصف ليل",shuffle:"موضوع آخر",start:"ابدأ تسجيل دقيقة",aiScript:"نص بالذكاء الاصطناعي",save:"حفظ",saved:"محفوظ",done:"أُنجز اليوم ✓",hook:"الافتتاحية",point:"الفكرة الرئيسية",example:"قصة أو مثال",takeaway:"الخلاصة + دعوة للتفاعل",hHook:"أول 3 ثوانٍ: فاجئهم",hPoint:"رأي واحد واضح",hExample:"مثال من أوزبكستان أو من حياتك",hTake:"ماذا يفعل المشاهد أو يفكر الآن؟",answer:"الإجابة",reason:"السبب",other:"الرأي الآخر",hAns:"ابدأ بإجابة مباشرة",hRea:"السبب في جملة واحدة",hEx:"مثال حقيقي",hOth:"أظهر أنك ترى رأيًا آخر",frame:"هيكل الستين ثانية",frameP2:"يجب أن تذكر",lineup:"قائمة اليوم",prep:"استعد",speak:"تحدّث",stop:"إنهاء",skip:"تخطَّ التحضير",words:"كلمة",wpm:"كلمة/دقيقة",fillers:"كلمات حشو",tHint:"يظهر كلامك هنا إذا عمل الإملاء الصوتي — أو اكتب ما قلته.",feedback:"تقييم بالذكاء الاصطناعي",fresh:"مواضيع جديدة بالذكاء الاصطناعي",aiWait:"يفكر…",aiOff:"ميزات الذكاء الاصطناعي تعمل داخل Claude. على خادمك الخاص، اربط مفتاح API.",verify:"محتوى من الذكاء الاصطناعي — تحقق من المعلومات قبل النشر.",part:"الجزء",camOff:"لا يمكن فتح الكاميرا هنا. صوّر بهاتفك — المؤقت يضبط الإيقاع.",history:"السجل",noHist:"ستظهر تسجيلاتك المكتملة هنا.",savedT:"المواضيع المحفوظة",noSaved:"اضغط حفظ للاحتفاظ بالموضوع هنا.",add:"إضافة",addPh:"اكتب موضوعك…",noMine:"أضف مواضيعك أدناه — ستدخل في الاختيار العشوائي.",settings:"الإعدادات",prepS:"وقت التحضير",speakS:"وقت الحديث",backup:"انسخ تقدّمك أو الصق نسخة لاستعادتها",copy:"نسخ",copied:"تم النسخ",importL:"الصق نسخة احتياطية للاستعادة",restore:"استعادة",vocab:"كلمات للاستخدام",close:"جملة الختام",points:"النقاط",score:"الدرجة",strengths:"ما نجح",fixes:"حسّنه في المرة القادمة",better:"افتتاحية أقوى",band:"درجة IELTS التقديرية",seen:"شوهد",sec:"ث",again:"سجّل مجددًا",resTitle:"مراجعة التسجيل",completeMsg:"اكتمل اليوم — نراك غدًا.",newAdded:"مواضيع جديدة أُضيفت",open:"فتح",del:"حذف",aiFail:"الذكاء الاصطناعي مشغول الآن. حاول بعد دقيقة.",min:"د"}};
+const LANGNAME={en:'English',ru:'Russian',uz:'Uzbek (Latin script)',ar:'Arabic'};
+
+/* ---------- state ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='daqiqa:v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}};
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const S=Object.assign({lang:null,start:null,done:[],saved:[],mine:[],seen:{},ai:{},prep:15,speak:60,hist:[],part:2},load());
+if(!S.start)S.start=today();
+if(!S.lang){const n=(navigator.language||'en').slice(0,2);S.lang=['ru','uz','ar'].includes(n)?n:'en'}
+const t=k=>(T[S.lang]&&T[S.lang][k])||T.en[k]||k;
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const norm=x=>Array.isArray(x)?{t:x[0],h:x[1]||'',b:x.length>2?x.slice(1):null}:typeof x==='string'?{t:x,h:''}:x;
+const ielKey=()=>'p'+S.part;
+function pool(cat){
+  if(cat==='mine')return S.mine.map(x=>({t:x,h:''}));
+  if(cat==='ielts'){const base=B.ielts[ielKey()].map(x=>S.part===2?{t:x[0],h:'',b:x.slice(1)}:{t:x,h:''});return base.concat((S.ai['ielts'+S.part]||[]).map(norm))}
+  const live=cat==='trends'&&S.news&&S.news.d===today()?S.news.items:[];
+  return live.concat(B[cat].map(norm),(S.ai[cat]||[]).map(norm));
+}
+const daily=cat=>{const p=pool(cat);if(cat==='trends'&&S.news&&S.news.d===today()&&S.news.items.length)return S.news.items[0];return p.length?p[hash(today()+cat+(cat==='ielts'?S.part:''))%p.length]:null};
+const feat=()=>CATS[hash(today())%CATS.length];
+let tab='today';const act={};
+const curCat=()=>tab==='today'?feat():tab;
+const actKey=c=>c==='ielts'?'ielts'+S.part:c;
+const cur=()=>{const c=curCat();const k=actKey(c);if(!act[k])act[k]=daily(c);return act[k]};
+
+/* ---------- streak & challenge ---------- */
+function streak(){let n=0;const d=new Date();if(!S.done.includes(ymd(d)))d.setDate(d.getDate()-1);while(S.done.includes(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+function dayNum(){const [y,m,dd]=S.start.split('-').map(Number);const s=new Date(y,m-1,dd);const n=Math.floor((new Date().setHours(0,0,0,0)-s)/864e5)+1;return Math.min(30,Math.max(1,n))}
+
+/* ---------- render ---------- */
+function frameRows(c,it){
+  if(c==='ielts'&&S.part===2&&it&&it.b)return {h:t('frameP2'),rows:it.b.map(x=>[x,''])};
+  if(c==='ielts')return {h:t('frame'),rows:[[t('answer'),t('hAns')],[t('reason'),t('hRea')],[t('example'),t('hEx')]].concat(S.part===3?[[t('other'),t('hOth')]]:[])};
+  return {h:t('frame'),rows:[[t('hook'),t('hHook')],[t('point'),t('hPoint')],[t('example'),t('hExample')],[t('takeaway'),t('hTake')]]};
+}
+function render(){
+  const ar=S.lang==='ar';document.documentElement.lang=S.lang;document.documentElement.dir=ar?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.lang));
+  // challenge
+  const dn=dayNum(),[y,m,d]=S.start.split('-').map(Number);let dots='';
+  for(let i=0;i<30;i++){const dt=ymd(new Date(y,m-1,d+i));dots+=`<i class="${S.done.includes(dt)?'on':''} ${i===dn-1?'now':''}" title="${t('day')} ${i+1}"></i>`}
+  $('#dots').innerHTML=dots;$('#dayN').textContent=dn;$('#stk').textContent=streak();
+  $('#doneMsg').textContent=S.done.includes(today())?t('completeMsg'):'';
+  // tabs
+  $('#tabs').innerHTML=['today',...CATS,'mine'].map(k=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${esc(t(k))}</button>`).join('');
+  // cue
+  const c=curCat(),it=cur();
+  $('#cueCat').textContent=tab==='today'?t('todayPick')+' · '+t(c):t(c)+(c==='ielts'?' · '+t('part')+' '+S.part:'');
+  const p=pool(c),seen=(S.seen[actKey(c)]||[]).length;
+  $('#cueInfo').textContent=p.length?`${Math.min(seen,p.length)}/${p.length} ${t('seen')}`:'';
+  $('#parts').hidden=c!=='ielts';
+  $('#parts').innerHTML=[1,2,3].map(n=>`<button data-part="${n}" aria-pressed="${S.part===n}">${esc(t('part'))} ${n}</button>`).join('');
+  $('#cueT').textContent=it?it.t:t('noMine');$('#cueT').classList.toggle('empty',!it);
+  $('#cueH').textContent=it?(it.h||FALLBACK[c]||''):'';
+  if(it&&(it.ai||it.live)){$('#cueH').insertAdjacentHTML('beforeend',` <span class="tag">${it.live?esc(t('live')):'AI'}</span>`)}
+  const sa=$('#cueSrc');if(it&&it.u&&/^https:\/\//.test(it.u)){sa.href=it.u;sa.textContent=t('src')+': '+(it.s||new URL(it.u).hostname)+' ↗';sa.hidden=false}else sa.hidden=true;
+  $('#cueB').hidden=true;
+  $('#mineAdd').hidden=tab!=='mine';
+  const fr=frameRows(c,it);$('#frameH').textContent=fr.h;
+  $('#frame').innerHTML=fr.rows.map(r=>`<div><p style="margin:0"><b class="${c==='ielts'&&S.part===2?'en':''}">${esc(r[0])}</b><span>${esc(r[1])}</span></p></div>`).join('');
+  ['goBtn','shufBtn','scrBtn','savBtn'].forEach(id=>$('#'+id).disabled=!it);
+  const sv=it&&S.saved.some(s=>s.t===it.t);$('#savBtn').setAttribute('aria-pressed',!!sv);$('#savBtn').textContent=sv?t('saved'):t('save');
+  $('#frBtn').disabled=!aiOn()||tab==='mine';$('#scrBtn').disabled=!aiOn()||!it;$('#aiNote').hidden=aiOn();
+  // lineup
+  $('#lineup').innerHTML=CATS.map(k=>{const d=daily(k);return d?`<button data-go="${k}"><small>${esc(t(k))}</small><span class="en" lang="en">${esc(d.t)}</span></button>`:''}).join('');
+  // saved
+  $('#savedL').innerHTML=S.saved.length?S.saved.map((s,i)=>`<li><span class="en" lang="en">${esc(s.t)}</span><small>${esc(t(s.c))}</small><button data-open="${i}">${esc(t('open'))}</button><button class="x" data-unsave="${i}" aria-label="${esc(t('del'))}">✕</button></li>`).join(''):`<li><span class="note" style="margin:0">${esc(t('noSaved'))}</span></li>`;
+  if(tab==='mine'&&S.mine.length){$('#savedL').insertAdjacentHTML('afterbegin',S.mine.map((s,i)=>`<li><span class="en" lang="en">${esc(s)}</span><small>${esc(t('mine'))}</small><button class="x" data-delmine="${i}" aria-label="${esc(t('del'))}">✕</button></li>`).join(''))}
+  // history
+  $('#histL').innerHTML=S.hist.length?S.hist.slice(-14).reverse().map(h=>`<li><span class="en" lang="en">${esc(h.t)}</span><small>${esc(h.d)}${h.w?' · '+h.w+' '+esc(t('wpm')):''}</small></li>`).join(''):`<li><span class="note" style="margin:0">${esc(t('noHist'))}</span></li>`;
+  // settings
+  const opt=(arr,v,u)=>arr.map(x=>`<option value="${x}" ${x===v?'selected':''}>${x<60?x+' '+t('sec'):(x/60)+' '+t('min')}</option>`).join('');
+  $('#prepSel').innerHTML=opt([0,10,15,30,60,120,300],S.prep);$('#speakSel').innerHTML=opt([30,60,90,120,180],S.speak);
+  persist();
+}
+
+/* ---------- actions ---------- */
+function shuffle(){
+  const c=curCat(),k=actKey(c),p=pool(c);if(!p.length)return;
+  let seen=S.seen[k]||[];if(seen.length>=p.length)seen=[];
+  const now=cur();let left=p.filter(x=>!seen.includes(x.t)&&(!now||x.t!==now.t));if(!left.length)left=p;
+  const pick=left[Math.floor(Math.random()*left.length)];seen.push(pick.t);S.seen[k]=seen;act[k]=pick;
+  $('#aiP').hidden=true;render();
+}
+function toggleSave(){const it=cur();if(!it)return;const i=S.saved.findIndex(s=>s.t===it.t);if(i>=0)S.saved.splice(i,1);else S.saved.push({t:it.t,h:it.h||'',b:it.b||null,c:curCat()});render()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l){S.lang=b.dataset.l;render();return}
+  if(b.dataset.tab){tab=b.dataset.tab;$('#aiP').hidden=true;render();return}
+  if(b.dataset.part){S.part=+b.dataset.part;$('#aiP').hidden=true;render();return}
+  if(b.dataset.go){tab=b.dataset.go;render();$('#cue').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b.dataset.open!=null){const s=S.saved[+b.dataset.open];tab=s.c==='today'?'viral':s.c;act[actKey(tab)]={t:s.t,h:s.h,b:s.b};render();$('#cue').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.unsave!=null){S.saved.splice(+b.dataset.unsave,1);render();return}
+  if(b.dataset.delmine!=null){S.mine.splice(+b.dataset.delmine,1);delete act.mine;render();return}
+});
+$('#shufBtn').onclick=shuffle;$('#savBtn').onclick=toggleSave;
+$('#mineAdd').onsubmit=e=>{e.preventDefault();const v=$('#mineIn').value.trim();if(!v)return;S.mine.push(v);act.mine={t:v,h:''};$('#mineIn').value='';render()};
+$('#prepSel').onchange=e=>{S.prep=+e.target.value;persist()};
+$('#speakSel').onchange=e=>{S.speak=+e.target.value;persist()};
+$('#cpBtn').onclick=async()=>{const txt=JSON.stringify(S);$('#bkTxt').value=txt;try{await navigator.clipboard.writeText(txt);$('#cpBtn').textContent=t('copied')}catch(err){$('#bkTxt').select()}};
+$('#rsBtn').onclick=()=>{try{const o=JSON.parse($('#bkTxt').value);if(o&&typeof o==='object'){Object.assign(S,o);render()}}catch(err){}};
+
+/* ---------- live take ---------- */
+let phase='idle',end=0,dur=0,raf=0,spokeStart=0,spoke=0,stream=null,rec=null,chunks=[],ac=null,finals='',dict=null,smp=null,arec=null;
+/* AI router: on your own host -> /api/ai (free Groq / Gemini / OpenRouter); inside Claude -> Claude */
+const HOSTED=!(window.claude&&window.claude.use);
+const aiOn=()=>HOSTED||!!smp;
+const pj=s=>{if(typeof s!=='string')return s;const m=s.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:s)};
+async function aiJSON(prompt,tier){
+  if(HOSTED){const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,tier})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===429?'rate_limited':'error'};return pj(j.data)}
+  if(!smp)throw{code:'not_granted'};return smp.json(prompt,tier==='quick'?{modelTier:'quick'}:undefined);
+}
+function startRecs(){
+  if(!stream||!window.MediaRecorder||rec||arec)return;
+  if(stream.getVideoTracks().length){try{chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);rec.start()}catch(e){rec=null}}
+  if(HOSTED&&ac&&stream.getAudioTracks().length){try{arec=wavRec(stream)}catch(e){arec=null}}
+}
+/* 16 kHz mono WAV: a format every speech model accepts, about 1.9 MB per minute */
+function wavRec(st){
+  const src=ac.createMediaStreamSource(st),pr=ac.createScriptProcessor(4096,1,1),bufs=[],rate=ac.sampleRate;
+  pr.onaudioprocess=e=>bufs.push(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(pr);pr.connect(ac.destination);
+  return{stop(){try{pr.disconnect();src.disconnect()}catch(e){}
+    let n=0;bufs.forEach(b=>n+=b.length);const all=new Float32Array(n);let o=0;bufs.forEach(b=>{all.set(b,o);o+=b.length});
+    const r=rate/16000,len=Math.floor(n/r),pcm=new DataView(new ArrayBuffer(44+len*2));
+    const w=(off,s)=>{for(let k=0;k<s.length;k++)pcm.setUint8(off+k,s.charCodeAt(k))};
+    w(0,'RIFF');pcm.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');pcm.setUint32(16,16,true);pcm.setUint16(20,1,true);pcm.setUint16(22,1,true);
+    pcm.setUint32(24,16000,true);pcm.setUint32(28,32000,true);pcm.setUint16(32,2,true);pcm.setUint16(34,16,true);w(36,'data');pcm.setUint32(40,len*2,true);
+    for(let k=0;k<len;k++){let s=0,a=Math.floor(k*r),b=Math.min(n,Math.floor((k+1)*r));for(let m=a;m<b;m++)s+=all[m];s=Math.max(-1,Math.min(1,s/Math.max(1,b-a)));pcm.setInt16(44+k*2,s<0?s*0x8000:s*0x7fff,true)}
+    return new Blob([pcm],{type:'audio/wav'})}};
+}
+async function transcribe(blob){
+  if(!blob||blob.size<2000)return;const ta=$('#trans');ta.placeholder=t('aiWait');
+  try{const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':'audio/wav'},body:blob});const j=await r.json();if(j.text)ta.value=j.text}catch(e){}
+  ta.placeholder='';
+}
+/* Live news: once a day on your own host (Gemini + Google Search), cached by the server */
+async function loadNews(){
+  if(!HOSTED||(S.news&&S.news.d===today()))return;
+  try{const r=await fetch('/api/news?d='+today());if(!r.ok)return;const j=await r.json();
+    const items=(j.items||[]).filter(x=>x&&x.t).slice(0,8).map(x=>({t:String(x.t).slice(0,160),h:String(x.h||'').slice(0,220),u:x.u,s:x.s,live:1}));
+    if(items.length){S.news={d:today(),items};render()}}catch(e){}
+}
+
+const ARC=565.5;
+const times=()=>{if(curCat()==='ielts')return S.part===1?[5,30]:S.part===2?[60,120]:[10,60];return[S.prep,S.speak]};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function setPhase(p,secs){
+  phase=p;dur=secs;end=Date.now()+secs*1000;$('#phase').textContent=t(p);
+  $('#arc').style.stroke=p==='prep'?'#ffffff':'var(--red)';$('#skipBtn').hidden=p!=='prep';
+  if(p==='speak'){spokeStart=Date.now();beep(880,.25);
+    startRecs()}
+}
+function tick(){
+  const left=Math.max(0,(end-Date.now())/1000);
+  $('#clock').textContent=fmt(Math.ceil(left));$('#arc').style.strokeDashoffset=ARC*(1-left/dur||0);
+  if(phase==='speak'&&Math.ceil(left)===10&&!tick.w){tick.w=1;beep(660,.12)}
+  if(left<=0){if(phase==='prep'){setPhase('speak',times()[1])}else{finish();return}}
+  raf=requestAnimationFrame(tick);
+}
+function startTake(){
+  const it=cur();if(!it)return;
+  finals='';tick.w=0;$('#live').textContent='';
+  if(dict){dict.start().catch(()=>{})}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  $('#ovT').textContent=it.t;
+  const fr=frameRows(curCat(),it);$('#ovB').innerHTML=fr.rows.map(r=>`<li>${esc(r[0])}</li>`).join('');
+  $('#ov').hidden=false;document.body.style.overflow='hidden';
+  const [pr,sp]=times();if(pr>0)setPhase('prep',pr);else setPhase('speak',sp);
+  raf=requestAnimationFrame(tick);
+  $('#cam').hidden=true;$('#camMsg').hidden=true;
+  rec=null;arec=null;
+  (async()=>{const v=$('#cam');
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});v.srcObject=stream;v.hidden=false}
+    catch(e){stream=null;$('#camMsg').hidden=false;if(HOSTED){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e2){stream=null}}}
+    if(phase==='speak')startRecs()})();
+}
+async function finish(){
+  if(phase==='idle')return;cancelAnimationFrame(raf);
+  spoke=phase==='speak'?(Date.now()-spokeStart)/1000:0;phase='idle';beep(520,.35);
+  $('#ov').hidden=true;document.body.style.overflow='';
+  if(rec&&rec.state!=='inactive'){const r0=rec;r0.onstop=()=>{const url=URL.createObjectURL(new Blob(chunks,{type:r0.mimeType||'video/webm'}));const v=$('#playback');v.src=url;v.hidden=false;const a=$('#dl');a.href=url;a.hidden=false};r0.stop()}
+  const wav=arec?arec.stop():null;arec=null;
+  if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}
+  if(dict){try{await dict.stop()}catch(e){}}
+  const it=cur();
+  if(spoke>=15){const d=today();if(!S.done.includes(d))S.done.push(d)}
+  $('#resP').hidden=false;$('#trans').value=finals;$('#fbOut').innerHTML='';$('#playback').hidden=true;$('#dl').hidden=true;
+  $('#resP').scrollIntoView({behavior:'smooth',block:'start'});
+  if(wav&&!finals)await transcribe(wav);
+  stats();
+  if(spoke>=15)S.hist.push({d:today(),t:it.t,c:curCat(),w:+$('#sP').textContent||0});
+  render();
+}
+function stats(){
+  const tx=$('#trans').value.trim(),w=tx?tx.split(/\s+/).length:0;
+  const f=(tx.match(/\b(um+|uh+|erm|like|you know|actually|basically|literally|i mean|kind of|sort of)\b/gi)||[]).length;
+  $('#sW').textContent=w;$('#sP').textContent=spoke>5&&w?Math.round(w/(spoke/60)):0;$('#sF').textContent=f;
+}
+$('#trans').oninput=stats;
+$('#goBtn').onclick=startTake;$('#againBtn').onclick=startTake;
+$('#stopBtn').onclick=finish;$('#skipBtn').onclick=()=>setPhase('speak',times()[1]);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phase!=='idle')finish()});
+
+/* ---------- AI (Claude via sample) ---------- */
+const busy=(btn,on,label)=>{btn.disabled=on;btn.innerHTML=on?`<span class="spin"></span>${esc(t('aiWait'))}`:esc(t(label))};
+const aiBox=html=>{const p=$('#aiP');p.innerHTML=html+`<p class="warn">${esc(t('verify'))}</p>`;p.hidden=false};
+const fail=e=>{aiBox(`<p>${esc(e&&e.code==='rate_limited'?t('aiFail'):(e&&e.code==='not_granted'?t('aiOff'):t('aiFail')))}</p>`)};
+$('#scrBtn').onclick=async()=>{
+  const it=cur(),c=curCat();if(!aiOn()||!it)return;busy($('#scrBtn'),true,'aiScript');
+  const kind=c==='ielts'?`an IELTS Speaking Part ${S.part} answer (${S.part===2?'about 2 minutes':S.part===1?'about 30 seconds':'about 1 minute'})`:'a 60-second talking-head video for young people in Uzbekistan who are learning English';
+  try{const r=await aiJSON(`Write an outline for ${kind}, in simple natural English (B2 level). Topic: "${it.t}"${it.b?' Points to cover: '+it.b.join('; '):''}. Reply ONLY with JSON: {"hook":"one opening sentence","points":["3 short spoken sentences"],"close":"one closing sentence${c==='ielts'?'':' with a call to comment'}","vocab":[{"w":"5 useful English words or phrases","m":"meaning in ${LANGNAME[S.lang]}"}]}`,'quick');
+    aiBox(`<h3>${esc(t('aiScript'))}</h3><div class="k">${esc(t('hook'))}</div><p class="en" lang="en">${esc(r.hook)}</p><div class="k">${esc(t('points'))}</div><ol class="en" lang="en">${(r.points||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="k">${esc(t('close'))}</div><p class="en" lang="en">${esc(r.close)}</p><div class="k">${esc(t('vocab'))}</div><ul class="voc">${(r.vocab||[]).map(v=>`<li><b class="en" lang="en">${esc(v.w)}</b> — ${esc(v.m)}</li>`).join('')}</ul>`);
+  }catch(e){fail(e)}busy($('#scrBtn'),false,'aiScript');
+};
+$('#frBtn').onclick=async()=>{
+  const c=curCat();if(!aiOn()||c==='mine')return;busy($('#frBtn'),true,'fresh');
+  const k=c==='ielts'?'ielts'+S.part:c,have=pool(c).slice(-25).map(x=>x.t).join(' | ');
+  const what=c==='ielts'?`IELTS Speaking Part ${S.part} ${S.part===2?'cue cards (t = "Describe ...", b = 4 bullet prompts starting lowercase, last starting with "and explain")':'questions (t = the question, h = "")'}`:`topics in this category: ${DESC[c]}`;
+  try{let r=await aiJSON(`Today is ${today()}. Suggest 6 fresh ${what} for one-minute English speaking videos by a young creator in Uzbekistan whose audience is Uzbeks learning English. Make them specific and comment-worthy, respectful of Muslim family values, and do not state recent news facts you cannot verify. Avoid repeating: ${have}. Reply ONLY with a JSON array of objects {"t":"max 12 words","h":"opening line, max 14 words"${c==='ielts'&&S.part===2?',"b":["4 bullets"]':''}}.`,'quick');
+    if(!Array.isArray(r))r=r&&(r.topics||r.items)||[];
+    const add=r.filter(x=>x&&typeof x.t==='string').slice(0,8).map(x=>({t:x.t.slice(0,160),h:String(x.h||'').slice(0,200),b:Array.isArray(x.b)?x.b.map(String).slice(0,5):undefined,ai:1,d:today()}));
+    S.ai[k]=(S.ai[k]||[]).concat(add).slice(-60);
+    if(add.length){act[k]=add[0];aiBox(`<p><b>${add.length}</b> ${esc(t('newAdded'))}</p><ul class="en" lang="en">${add.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul>`)}
+    render();
+  }catch(e){fail(e)}busy($('#frBtn'),false,'fresh');
+};
+$('#fbBtn').onclick=async()=>{
+  const it=cur(),c=curCat(),tx=$('#trans').value.trim();if(!aiOn()){$('#fbOut').innerHTML=`<p class="note">${esc(t('aiOff'))}</p>`;return}if(!tx||!it)return;
+  busy($('#fbBtn'),true,'feedback');
+  try{const r=await aiJSON(`You are a speaking coach for short-form video creators and IELTS candidates. Topic: "${it.t}". Category: ${c}${c==='ielts'?' Part '+S.part:''}. Speaking time: ${Math.round(spoke)} seconds. Transcript (auto-dictated, may contain recognition errors): """${tx.slice(0,4000)}""". Reply ONLY with JSON: {"score":integer 1-10 for a short video,"band":${c==='ielts'?'IELTS band 4-9 in steps of 0.5':'null'},"strengths":["2-3 short items"],"fixes":["3 concrete items; quote the weak English phrase and give a better English version"],"betterHook":"one stronger English opening sentence"}. Write strengths and fixes in ${LANGNAME[S.lang]}; keep quoted English phrases in English.`);
+    $('#fbOut').innerHTML=`<div class="panel aiout"><div class="row" style="margin:0;align-items:baseline"><div><div class="k">${esc(t('score'))}</div><div class="big">${esc(r.score)}/10</div></div>${r.band?`<div><div class="k">${esc(t('band'))}</div><div class="big">${esc(r.band)}</div></div>`:''}</div><div class="k">${esc(t('strengths'))}</div><ul>${(r.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="k">${esc(t('fixes'))}</div><ul>${(r.fixes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="k">${esc(t('better'))}</div><p class="en" lang="en">${esc(r.betterHook)}</p><p class="warn">${esc(t('verify'))}</p></div>`;
+  }catch(e){$('#fbOut').innerHTML=`<p class="note">${esc(t('aiFail'))}</p>`}busy($('#fbBtn'),false,'feedback');
+};
+
+render();loadNews();
+if(window.claude&&claude.use){
+  claude.use('sample').then(s=>{smp=s;render()}).catch(()=>{});
+  claude.use('dictation').then(d=>{if(!d)return;dict=d;
+    d.onPartial(({text})=>{if(phase==='speak')$('#live').textContent=text});
+    d.onFinal(({text})=>{if(phase==='speak'){finals+=(finals?' ':'')+text;$('#live').textContent=''}});
+  }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
