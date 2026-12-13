@@ -20,11 +20,15 @@ and login appears. Apple is phase 2 (needs Apple Developer Program, $99/yr).
    Site URL `https://daqiqa-ten.vercel.app`
    Redirect URLs: `https://daqiqa-ten.vercel.app/**` (add your custom domain later, same pattern).
 
-## 3. Telegram login — 3 min
+## 3. Telegram login (code-based, no phone number) — 3 min
 1. In Telegram open @BotFather → `/newbot` → name `Daqiqa`, username e.g. `daqiqa_app_bot`.
-   Copy the **bot token** (secret, Vercel only).
-2. BotFather → `/setdomain` → choose the bot → `daqiqa-ten.vercel.app`
-   (when you buy a custom domain, set it again to the new domain).
+   Copy the **bot token** (secret, Vercel only). No `/setdomain` needed.
+2. How it works: site opens `t.me/<bot>?start=login_<nonce>` → user presses
+   Start → bot replies with a 6-digit code (5 min, single use, only its hash
+   stored in `public.login_codes`) → user types it on the site.
+3. After deploying, open `https://daqiqa-ten.vercel.app/api/telegram-setup`
+   once to point the bot webhook at the site. Make sure the SQL in
+   `supabase/schema.sql` has been run (it creates `progress` + `login_codes`).
 
 ## 4. Vercel env vars — 2 min
 Project → Settings → Environment Variables (Production), then Redeploy:

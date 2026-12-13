@@ -22,3 +22,19 @@ create policy "own progress update" on public.progress
   for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own progress delete" on public.progress
   for delete using (auth.uid() = user_id);
+
+-- Telegram code login: bot writes a hashed 6-digit code per login attempt.
+-- RLS on with NO policies = only the service role (server) can touch it.
+create table if not exists public.login_codes (
+  nonce       text primary key,
+  code_hash   text not null,
+  telegram_id text not null,
+  first_name  text,
+  last_name   text,
+  username    text,
+  expires_at  timestamptz not null,
+  attempts    int not null default 0,
+  used        boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+alter table public.login_codes enable row level security;
