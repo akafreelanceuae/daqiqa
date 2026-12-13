@@ -1,3 +1,4 @@
+import { rateLimit } from './_ratelimit.js';
 // POST /api/transcribe  (16 kHz WAV body)  ->  {text}
 // Gemini first (one key does everything); Groq Whisper as optional backup.
 const PROMPT = 'Transcribe this English speech verbatim. Keep filler words such as um, uh, like, you know. Output only the transcript text, nothing else. If there is no clear human speech, output exactly: NO_SPEECH';
@@ -30,6 +31,8 @@ async function groq(key, buf) {
 }
 
 export async function POST(req) {
+  const rl = rateLimit(req, { perIpDay: +(process.env.STT_PER_IP_DAY || 15), globalDayCap: +(process.env.STT_GLOBAL_DAY || 300), perIpMinute: 4 });
+  if (rl) return rl;
   const buf = await req.arrayBuffer();
   if (buf.byteLength < 2000) return Response.json({ error: 'empty audio' }, { status: 400 });
   if (buf.byteLength > 4_400_000) return Response.json({ error: 'audio too large' }, { status: 413 });

@@ -32,3 +32,26 @@ Groq and OpenRouter keys are optional backups. Leave them empty if you don't hav
 - On the free tier, Google may use your requests to improve its products. That's fine for your own practice. Before other people use the app, move to the paid tier or add a privacy notice.
 - Every visitor uses your key. Add sign-in and a daily limit per user before you share the link publicly.
 - If a model name stops working, set `GEMINI_MODEL` / `GEMINI_NEWS_MODEL` to a model listed in AI Studio.
+
+## Concept (v2): private first, public when ready
+
+Most speaking apps make you perform. Daqiqa makes you *practise* — privately,
+one minute a day, from your own stories — and only share when you choose.
+The loop: today's topic → notes (not a script) → 60-second take → honest AI
+feedback → a shareable Day card → challenge 3 friends. The card, not an ad,
+is the growth engine. Audience: Uzbek (and Russian/Arabic-speaking) learners
+who freeze in English — IELTS candidates and future creators in one habit.
+
+## Launch gates — do not share the public link until all are ticked
+
+- [ ] Gemini on the paid tier with a monthly budget alert (the in-app rate
+      limits in `api/_ratelimit.js` blunt abuse but reset on cold start;
+      they are not a hard quota). Rotate any key ever pasted into a chat.
+- [ ] Custom domain connected (a `*.vercel.app` link reads as a side project)
+- [ ] Vercel Web Analytics enabled in the dashboard (the script tag is in)
+- [ ] 25+ of the creator's own takes recorded; Day 1 vs Day 30 filmed
+- [ ] Tested on 3 other phones: Android, older iPhone, Russian/Uzbek UI
+- [ ] Telegram group live for bug reports; waitlist gets the link first
+
+Optional env vars: `AI_PER_IP_DAY` (25), `AI_GLOBAL_DAY` (600),
+`AI_PER_IP_MINUTE` (6), `STT_PER_IP_DAY` (15), `STT_GLOBAL_DAY` (300).

@@ -1,5 +1,6 @@
 // POST /api/ai  {prompt, tier}  ->  {data, provider}
 // Tries Gemini first, then optional Groq / OpenRouter backups and falls back on any error or rate limit.
+import { rateLimit } from './_ratelimit.js';
 const SYS = 'You are the AI inside Daqiqa, a daily one-minute English speaking app. Reply with valid JSON only: no markdown fences, no commentary.';
 const T = 25000;
 
@@ -64,6 +65,7 @@ function parse(text) {
 }
 
 export async function POST(req) {
+  const rl = rateLimit(req); if (rl) return rl;
   let body;
   try { body = await req.json(); } catch { return Response.json({ error: 'bad json' }, { status: 400 }); }
   const prompt = body?.prompt;

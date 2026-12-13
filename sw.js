@@ -1,5 +1,5 @@
 // Daqiqa service worker: the app shell works offline; API calls always go to the network.
-const CACHE = 'daqiqa-v4';
+const CACHE = 'daqiqa-v5';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-180.png', '/icons/icon-192.png', '/icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
